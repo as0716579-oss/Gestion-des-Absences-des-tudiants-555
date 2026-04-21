@@ -1,0 +1,201 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}استيراد لائحة التلاميذ - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+
+    <!-- Title & Navigation -->
+    <div style="margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="font-size: 2rem; color: #0f172a;">📁 استيراد لائحة التلاميذ</h1>
+            <p style="color: var(--text-secondary);">مدير المؤسسة: إدارة قاعدة بيانات التلاميذ والأقسام</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="document.getElementById('manual-modal').style.display='flex'" class="btn btn-outline"
+                style="border-radius: 10px;">
+                ➕ إضافة تلميذ يدوياً
+            </button>
+            <a href="#" class="btn btn-outline" style="border-radius: 10px; color: #64748b;">
+                📥 تحميل نموذج الملف
+            </a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2.5fr; gap: 30px;">
+        <!-- Upload Card -->
+        <div class="card" style="height: fit-content; border-top: 4px solid var(--primary-color);">
+            <h3 style="margin-bottom: 25px;">رفع لائحة جديدة</h3>
+            <form action="{{ url_for('admin.import_students') }}" method="POST" enctype="multipart/form-data">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">اختيار القسم</label>
+                    <select name="class_name" required
+                        style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        {% for class in class_list %}
+                        <option value="{{ class }}" {% if current_class==class %}selected{% endif %}>
+                            {{ class }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">ملف اللائحة
+                        (Excel/Word)</label>
+                    <div
+                        style="border: 2px dashed #e2e8f0; padding: 30px; border-radius: 12px; text-align: center; background: #f8fafc;">
+                        <input type="file" name="file" id="file-input" required style="display: none;">
+                        <button type="button" onclick="document.getElementById('file-input').click()"
+                            style="background: none; border: none; cursor: pointer;">
+                            <div style="font-size: 2.5rem; margin-bottom: 10px;">📊</div>
+                            <p style="color: var(--primary-color); font-weight: 600;">اضغط لاختيار الملف</p>
+                            <p id="file-name" style="color: #64748b; font-size: 0.85rem; margin-top: 5px;">يدعم DOCX,
+                                XLSX, PDF</p>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; padding: 14px; border-radius: 10px; font-size: 1.1rem;">
+                    🚀 تأكيد الرفع والاستيراد
+                </button>
+            </form>
+        </div>
+
+        <!-- List Area -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h3 style="margin: 0;">لائحة قسم: {{ current_class }}</h3>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <select onchange="window.location.href='?class='+this.value"
+                        style="padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                        {% for class in class_list %}
+                        <option value="{{ class }}" {% if current_class==class %}selected{% endif %}>
+                            {{ class }}</option>
+                        {% endfor %}
+                    </select>
+                    <a href="{{ url_for('admin.delete_all_students', grade=current_class) }}"
+                        onclick="return confirm('هل أنت متأكد من حذف جميع التلاميذ في هذا القسم؟')"
+                        class="btn btn-outline"
+                        style="color: #ef4444; border-color: #fca5a5; padding: 8px 15px; font-size: 0.9rem;">
+                        🗑️ حذف الجميع
+                    </a>
+                </div>
+            </div>
+
+            {% if students %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #f1f5f9; text-align: right;">
+                            <th style="padding: 15px; color: #64748b;">رقم مسار</th>
+                            <th style="padding: 15px; color: #64748b;">رقم البطاقة الوطنية</th>
+                            <th style="padding: 15px; color: #64748b;">الاسم الشخصي</th>
+                            <th style="padding: 15px; color: #64748b;">الاسم العائلي</th>
+                            <th style="padding: 15px; color: #64748b;">القسم</th>
+                            <th style="padding: 15px; color: #64748b;">العمليات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr style="border-bottom: 1px solid #f1f5f9; transition: var(--transition);"
+                            onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+                            <td style="padding: 15px; font-weight: 700; color: var(--primary-color);">{{
+                                student.student_number }}</td>
+                            <td style="padding: 15px; font-family: 'Outfit'; color: #64748b;">{{ student.national_id or
+                                '---' }}</td>
+                            <td style="padding: 15px;">{{ student.first_name }}</td>
+                            <td style="padding: 15px;">{{ student.last_name }}</td>
+                            <td style="padding: 15px;"><span
+                                    style="background: #eff6ff; color: #3b82f6; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem;">{{
+                                    student.grade }}</span></td>
+                            <td style="padding: 15px;">
+                                <a href="{{ url_for('admin.delete_student', user_id=student.user_id) }}"
+                                    onclick="return confirm('هل أنت متأكد؟')"
+                                    style="color: #ef4444; text-decoration: none; font-size: 0.9rem; font-weight: 600;">حذف</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 60px; color: #94a3b8;">
+                <div style="font-size: 4rem; margin-bottom: 20px;">🏜️</div>
+                <h4>هذا القسم فارغ حالياً</h4>
+                <p>قم برفع ملف اللائحة أو إضافة تلميذ يدوياً</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Manual Add Modal -->
+<div id="manual-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 450px; padding: 35px; position: relative;">
+        <button onclick="document.getElementById('manual-modal').style.display='none'"
+            style="position: absolute; top: 20px; left: 20px; border: none; background: none; font-size: 1.5rem; cursor: pointer; color: #94a3b8;">&times;</button>
+        <h3 style="margin-bottom: 25px; text-align: center;">إضافة تلميذ يدوياً</h3>
+        <form action="{{ url_for('admin.add_student_manual') }}" method="POST">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم مسار</label>
+                <input type="text" name="massar" required
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">الاسم</label>
+                    <input type="text" name="first_name" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">النسب</label>
+                    <input type="text" name="last_name" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم البطاقة (Password)</label>
+                    <input type="text" name="cin" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">البريد (للاسترجاع)</label>
+                    <input type="email" name="email" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+            </div>
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">القسم</label>
+                <select name="grade" required
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    {% for class in class_list %}
+                    <option value="{{ class }}">{{ class }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; border-radius: 8px;">حفظ
+                التلميذ</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('file-input').addEventListener('change', function (e) {
+        if (this.files && this.files.length > 0) {
+            document.getElementById('file-name').innerText = 'الملف المختار: ' + this.files[0].name;
+            document.getElementById('file-name').style.color = 'var(--primary-color)';
+            document.getElementById('file-name').style.fontWeight = '700';
+        }
+    });
+
+    // Close modal on outside click
+    window.onclick = function (event) {
+        let modal = document.getElementById('manual-modal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+{% endblock %}

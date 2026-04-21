@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}معالجة طلب وثيقة - ثانوية الإمام مالك{% endblock %}
+
+{% block content %}
+<section class="section animate-fade-in">
+    <div class="container" style="max-width: 1000px;">
+
+        <div class="card glass-panel" style="margin-bottom: 30px; border-right: 5px solid var(--accent-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="font-weight: 700; color: var(--primary-color);">معالجة الطلب: {{ display_type }}</h1>
+                    <p style="color: var(--text-secondary);">للتلميذ: {{ student.first_name }} {{ student.last_name }}
+                        ({{ student.student_number }})</p>
+                </div>
+                <a href="{{ url_for('admin.document_requests') }}" class="btn btn-outline">العودة للطلبات</a>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
+
+            <!-- Option 1: Auto-Generate -->
+            <div class="card" style="padding: 30px;">
+                <h3
+                    style="color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">
+                    <span>⚙️</span> الخيار الأول: إنشاء الوثيقة آلياً
+                </h3>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">سيتم إرسال هذا النموذج الجاهز والتفاعلي
+                    لحساب التلميذ.</p>
+
+                <div
+                    style="background: #f8fafc; padding: 20px; border: 1px dashed #cbd5e1; border-radius: 8px; margin-bottom: 20px; font-family: 'Cairo', sans-serif;">
+                    <!-- Document Preview Area -->
+                    <div id="document-preview-content"
+                        style="background: white; padding: 50px 40px; border-radius: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 800px; margin: 0 auto; color: #000; box-sizing: border-box;">
+
+                        <!-- Header common to all -->
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; border-bottom: 2px solid #000; padding-bottom: 20px;">
+                            <div
+                                style="text-align: right; flex: 1; font-weight: 700; font-size: 14px; line-height: 1.6; color: #000;">
+                                <div>المملكة المغربية</div>
+                                <div>وزارة التربية الوطنية<br>والتعليم الأولي والرياضة</div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Coat_of_arms_of_Morocco.svg/150px-Coat_of_arms_of_Morocco.svg.png"
+                                    alt="الشعار" style="height: 80px; max-width: 100%; object-fit: contain;">
+                            </div>
+                            <div style="text-align: left; flex: 1; font-weight: 700; font-size: 14px; line-height: 1.6; color: #000;"
+                                dir="rtl">
+                                <div>الأكاديمية الجهوية للتربية والتكوين</div>
+                                <div>المديرية الإقليمية</div>
+                                <div>مؤسسة ثانوية الإمام مالك</div>
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; margin-bottom: 40px;">
+                            <h2
+                                style="margin: 0; color: #000; text-decoration: underline; font-size: 24px; font-weight: 800;">
+                                {{ display_type }}</h2>
+                            <div style="font-size: 14px; margin-top: 10px; font-weight: 600; color: #000;">رقم: {{
+                                req.id }}/{{ current_date[:4] }}</div>
+                        </div>
+                        <!-- Content depending on type -->
+                        {% if req.document_type == 'attestation' %}
+                        <p style="line-height: 2; font-size: 1.1rem;">
+                            تشهد إدارة مؤسسة ثانوية الإمام مالك أن التلميذ(ة):<br>
+                            الاسم الكامل: <strong>{{ student.first_name }} {{ student.last_name }}</strong><br>
+                            رقم مسار: <strong>{{ student.student_number }}</strong><br>
+                            القسم: <strong>{{ student.grade }}</strong><br>
+                            <br>
+                            يتابع دراسته بانتظام بهذه المؤسسة خلال السنة الدراسية: <strong>{{ school_year
+                                }}</strong><br>
+                            وسلمت له هذه الشهادة للاستعمال الإداري.
+                        </p>
+
+                        {% elif req.document_type == 'notes' %}
+                        <div style="margin-bottom: 20px; line-height: 1.8;">
+                            الاسم الكامل: <strong>{{ student.first_name }} {{ student.last_name }}</strong> |
+                            رقم مسار: <strong>{{ student.student_number }}</strong> |
+                            القسم: <strong>{{ student.grade }}</strong><br>
+                            السنة الدراسية: <strong>{{ school_year }}</strong>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;" border="1">
+                            <thead>
+                                <tr style="background: #f1f5f9;">
+                                    <th style="padding: 10px; border: 1px solid #cbd5e1;">المادة</th>
+                                    <th style="padding: 10px; border: 1px solid #cbd5e1;">المعدل</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set ns = namespace(total=0.0, count=0) %}
+                                {% for grade in grades %}
+                                {% set g_total = (grade.exam1 + grade.exam2 + grade.exam3 + grade.exam4 + grade.activities) / 5 %}
+                                {% set ns.total = ns.total + g_total %}
+                                {% set ns.count = ns.count + 1 %}
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: center;">{{ grade.subject_name }}</td>
+                                    <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: center;">{{ "%.2f"|format(g_total) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <h4 style="text-align: left;">المعدل العام: {% if ns.count > 0 %}{{ "%.2f"|format(ns.total /
+                            ns.count) }}{% else %}--{% endif %} / 20</h4>
+
+                        {% elif req.document_type == 'departure' %}
+                        <p style="line-height: 2.2; font-size: 1.2rem;">
+                            تشهد إدارة مؤسسة ثانوية الإمام مالك أن التلميذ(ة):<br>
+                            الاسم الكامل: <strong>{{ student.first_name }} {{ student.last_name }}</strong><br>
+                            رقم مسار: <strong>{{ student.student_number }}</strong><br>
+                            القسم: <strong>{{ student.grade }}</strong><br>
+                            <br>
+                            كان يتابع دراسته بهذه المؤسسة إلى غاية تاريخ: <strong>{{ current_date }}</strong><br>
+                            وقد سلمت له هذه الشهادة قصد الإدلاء بها للالتحاق بمؤسسة تعليمية أخرى، وبها يحق له(ا) سحب
+                            ملفه(ا) المدرسي.
+                        </p>
+
+                        {% elif req.document_type == 'results' %}
+                        <div style="margin-bottom: 20px; line-height: 1.8;">
+                            الاسم الكامل: <strong>{{ student.first_name }} {{ student.last_name }}</strong><br>
+                            القسم: <strong>{{ student.grade }}</strong><br>
+                            السنة الدراسية: <strong>{{ school_year }}</strong>
+                        </div>
+                        <p style="line-height: 2; font-size: 1.1rem;">
+                            قرار مجلس القسم التقديري الحالي بناءً على النقاط المسجلة:<br>
+                            <strong>{% if grades %}مقبول بحكم متابعة الدراسة{% else %}في انتظار النقط{% endif
+                                %}</strong>
+                        </p>
+
+                        {% elif req.document_type == 'non_interruption' %}
+                        <p style="line-height: 2; font-size: 1.1rem;">
+                            تشهد إدارة مؤسسة ثانوية الإمام مالك أن التلميذ(ة):<br>
+                            الاسم الكامل: <strong>{{ student.first_name }} {{ student.last_name }}</strong><br>
+                            رقم مسار: <strong>{{ student.student_number }}</strong><br>
+                            القسم: <strong>{{ student.grade }}</strong><br>
+                            <br>
+                            يتابع دراسته بانتظام بهذه المؤسسة دون انقطاع، وذلك منذ بداية السنة الدراسية <strong>{{
+                                school_year }}</strong> وحتى تاريخه.<br>
+                            وسلمت له هذه الشهادة للاستعمال الإداري.
+                        </p>
+                        {% endif %}
+
+                        <!-- Footer common to all -->
+                        <div
+                            style="margin-top: 60px; display: flex; justify-content: space-between; font-size: 1.1rem;">
+                            <div>
+                                <div style="margin-bottom: 10px;">حرر بـ: <strong>مقر المؤسسة الإمام مالك</strong></div>
+                                <div>في تاریخ: <strong>{{ current_date }}</strong></div>
+                            </div>
+                            <div
+                                style="text-align: center; border: 2px solid #cbd5e1; border-radius: 10px; padding: 20px; min-width: 250px;">
+                                <div style="font-weight: 700; margin-bottom: 40px;">إمضاء الإدارة وختم المؤسسة</div>
+                                <div style="color: #94a3b8; font-size: 0.9rem;">(المكان المخصص للتوقيع)</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <form method="POST" style="display: flex; gap: 15px;">
+                    <input type="hidden" name="action" value="generate">
+                    <input type="hidden" name="generated_content" id="html_content_input">
+                    <button type="submit" class="btn btn-primary"
+                        onclick="document.getElementById('html_content_input').value = document.getElementById('document-preview-content').outerHTML;"
+                        style="padding: 12px 25px; font-size: 1.05rem;">
+                        ✨ إنشاء وإرسال النموذج الآلي
+                    </button>
+                </form>
+            </div>
+
+            <!-- Option 2: Upload File -->
+            <div class="card" style="padding: 30px;">
+                <h3
+                    style="color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">
+                    <span>📤</span> الخيار الثاني: رفع وثيقة جاهزة (PDF/صورة)
+                </h3>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">إذا كانت الوثيقة متوفرة لديك مسبقاً، يمكنك
+                    رفعها مباشرة للتلميذ.</p>
+
+                <form method="POST" enctype="multipart/form-data"
+                    style="display: flex; gap: 15px; align-items: center;">
+                    <input type="hidden" name="action" value="upload">
+                    <input type="file" name="document_file" required accept=".pdf,.jpg,.jpeg,.png"
+                        style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; flex: 1;">
+                    <button type="submit" class="btn btn-primary"
+                        style="background-color: var(--accent-color); padding: 12px 25px;">
+                        رفع وإرسال الملف
+                    </button>
+                </form>
+            </div>
+
+            <!-- Reject Request -->
+            <div style="text-align: left; padding: 20px 0;">
+                <form method="POST" onsubmit="return confirm('هل أنت متأكد من رفض طلب هذا التلميذ؟');">
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn btn-outline"
+                        style="color: #ef4444; border-color: #fca5a5; background: white;">
+                        ❌ رفض الطلب نهائياً
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

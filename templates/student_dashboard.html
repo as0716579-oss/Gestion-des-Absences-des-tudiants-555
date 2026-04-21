@@ -1,0 +1,152 @@
+{% extends "student/layout.html" %}
+
+{% block title %}فضاء التلميذ - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <h1 style="font-size: 2.2rem; color: var(--primary-color);">مرحباً، {{ current_user.student.first_name }} 👋</h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">أهلاً بك في فضائك الرقمي الخاص.</p>
+        </div>
+        <div class="card" style="padding: 15px 25px; background: white; border-top: 4px solid var(--accent-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+            <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">رقم مسار</p>
+            <p style="margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--primary-color); font-family: 'Outfit';">
+                {{ current_user.student.student_number }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Teacher Absences Alerts (if any) -->
+    {% if teacher_absences %}
+    <div style="margin-bottom: 30px;">
+        {% for absence in teacher_absences %}
+        <div class="card" style="background: #fffbeb; border: 1px solid #fde68a; border-right: 5px solid #f59e0b; padding: 20px; display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px;">
+            <div style="font-size: 2rem;">⚠️</div>
+            <div>
+                <h3 style="color: #b45309; margin-bottom: 5px; font-size: 1.2rem;">إعلان هام بشأن غياب أستاذ</h3>
+                <p style="color: #92400e; margin: 0; line-height: 1.6;">
+                    ننهي إلى علمكم أن الأستاذ <strong>{{ absence.teacher_name }}</strong> (مادة {{ absence.teacher_subject }}) سيتغيب ابتداءً من <strong>{{ absence.start_date.strftime('%Y-%m-%d') }}</strong> إلى غاية <strong>{{ absence.end_date.strftime('%Y-%m-%d') }}</strong>.
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Quick Stats Cards (Matching Teacher Style) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-bottom: 50px;">
+        <div class="card" style="border-right: 4px solid #ef4444;">
+            <p style="color: var(--text-secondary); font-weight: 600;">حصص الغياب</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: #ef4444;">{{ absences|length if absences else 0 }}</h2>
+            <a href="{{ url_for('student.absence_details') }}" style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">عرض السجل الكامل ←</a>
+        </div>
+
+        <div class="card" style="border-right: 4px solid var(--accent-color);">
+            <p style="color: var(--text-secondary); font-weight: 600;">الملاحظات الجديدة</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: var(--accent-color);">{{ notes|length if notes else 0 }}</h2>
+            <a href="{{ url_for('student.feedback') }}" style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">قراءة الملاحظات ←</a>
+        </div>
+
+        <div class="card" style="border-right: 4px solid #f59e0b;">
+            <p style="color: var(--text-secondary); font-weight: 600;">التقارير التأديبية</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: #f59e0b;">{{ reports_count if reports_count else 0 }}</h2>
+            <a href="{{ url_for('student.reports') }}" style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">عرض التقارير ←</a>
+        </div>
+    </div>
+
+    <!-- Schedules Section (Mirroring Teacher style) -->
+    <div style="margin-top: 50px;">
+        <h2 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;"><span>📅</span> استعمالات الزمن</h2>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
+            {% if class_schedule %}
+            <div class="card" style="border-top: 4px solid var(--primary-color);">
+                <h3 style="margin-bottom: 15px; color: var(--primary-color);">استعمال الزمن الخاص بالقسم ({{ class_schedule.title }})</h3>
+                <div style="text-align: center; padding: 20px;">
+                    {% if class_schedule.file_path.replace('\\', '/').endswith('.pdf') %}
+                        <div style="background: #f8fafc; padding: 40px; border-radius: 12px; border: 2px dashed #e2e8f0;">
+                            <div style="font-size: 3rem; margin-bottom: 20px;">📄</div>
+                            <a href="{{ url_for('static', filename=class_schedule.file_path.replace('\\', '/').split('static/')[-1]) }}" target="_blank" class="btn btn-primary" style="padding: 12px 30px;">
+                                عرض ملف الـ PDF لجدول الحصص
+                            </a>
+                        </div>
+                    {% else %}
+                        <img src="{{ url_for('static', filename=class_schedule.file_path.replace('\\', '/').split('static/')[-1]) }}" alt="استعمال الزمن" style="max-width: 100%; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid #e2e8f0;">
+                        <div style="margin-top: 20px;">
+                            <a href="{{ url_for('static', filename=class_schedule.file_path.replace('\\', '/').split('static/')[-1]) }}" download class="btn btn-outline" style="padding: 10px 25px;">
+                                📥 تحميل الصورة بجودة عالية
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="card" style="text-align: center; padding: 40px; border-top: 4px solid #cbd5e1;">
+                <div style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;">📅</div>
+                <h3 style="color: var(--text-muted);">لم يتم رفع استعمال الزمن بعد</h3>
+                <p style="color: var(--text-muted);">يرجى مراجعة الإدارة أو المحاولة لاحقاً.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Secondary Info Grid -->
+    <div style="margin-top: 50px; display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <!-- Announcements -->
+        <div>
+            <h2 style="margin-bottom: 25px;">📢 إعلانات الإدارة</h2>
+            <div class="card" style="padding: 0; overflow: hidden; min-height: 400px;">
+                {% if announcements %}
+                    {% for ann in announcements %}
+                    <div style="padding: 20px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 20px; align-items: flex-start; transition: background 0.3s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+                        <div style="background: #eff6ff; color: var(--primary-color); padding: 12px 10px; border-radius: 12px; font-weight: 800; min-width: 65px; text-align: center; flex-shrink: 0; border: 1px solid #dbeafe;">
+                            <span style="font-size: 1.2rem; display: block;">{{ ann.created_at.strftime('%d') }}</span>
+                            <span style="font-size: 0.75rem; text-transform: uppercase;">{{ ann.created_at.strftime('%m/%Y') }}</span>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 8px; color: #0f172a; font-size: 1.1rem;">{{ ann.title }}</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin: 0;">
+                                {{ ann.content[:180] }}{% if ann.content|length > 180 %}...{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="padding: 60px; text-align: center; color: #94a3b8;">
+                        <div style="font-size: 3rem; margin-bottom: 15px;">📭</div>
+                        <p style="font-size: 1.1rem;">لا توجد إعلانات منشورة اليوم.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Absences -->
+        <div>
+            <h2 style="margin-bottom: 25px;">📋 السجل الأخير</h2>
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 15px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: var(--primary-color); font-size: 0.9rem;">أحدث حالات الغياب</div>
+                {% if absences %}
+                    {% for a in absences[:5] %}
+                    <div style="padding: 18px 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="display: block; font-family: 'Outfit'; font-weight: 700; color: #1e293b;">{{ a.date.strftime('%Y-%m-%d') }}</span>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">التاريخ المسجل</span>
+                        </div>
+                        <span style="background: #fee2e2; color: #ef4444; padding: 5px 12px; border-radius: 30px; font-size: 0.8rem; font-weight: 800;">حصة {{ a.period }}</span>
+                    </div>
+                    {% endfor %}
+                    <a href="{{ url_for('student.absence_details') }}" style="display: block; padding: 15px; text-align: center; color: var(--primary-color); font-weight: 700; font-size: 0.9rem; background: #f8fafc; text-decoration: none;">
+                        عرض السجل الكامل ({{ absences|length }})
+                    </a>
+                {% else %}
+                    <div style="padding: 50px 20px; text-align: center; color: #10b981;">
+                        <div style="font-size: 3rem; margin-bottom: 15px;">🌟</div>
+                        <p style="font-weight: 800; margin: 0; font-size: 1.1rem;">لا توجد غيابات</p>
+                        <p style="font-size: 0.85rem; margin-top: 5px; opacity: 0.8;">تابع على هذا المنوال!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}إعلان غياب أستاذ - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in" style="max-width: 800px; margin: 0 auto; padding: 20px;">
+
+    <div class="card glass-panel" style="margin-bottom: 30px; border-right: 5px solid var(--accent-color);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="font-weight: 700; color: var(--primary-color);">📅 إعلان غياب أستاذ</h1>
+                <p style="color: var(--text-secondary);">الأستاذ المعني: {{ teacher.first_name }} {{ teacher.last_name
+                    }} ({{ teacher.subject }})</p>
+            </div>
+            <a href="{{ url_for('admin.manage_teachers') }}" class="btn btn-outline">العودة للأساتذة</a>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 30px;">
+        <p style="margin-bottom: 20px; color: #64748b; line-height: 1.6;">
+            يرجى تحديد تفاصيل غياب الأستاذ. <strong>تنبيه:</strong> سيظهر هذا الخبر حصرياً في لوحات تحكم التلاميذ الذين
+            ينتمون للأقسام التي يدرسها هذا الأستاذ.
+        </p>
+
+        <form method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #334155;">تاريخ بداية
+                        الغياب <span style="color: red;">*</span></label>
+                    <input type="date" name="start_date" required
+                        style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #334155;">تاريخ نهاية
+                        الغياب <span style="color: red;">*</span></label>
+                    <input type="date" name="end_date" required
+                        style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #334155;">سبب الغياب المعتمد
+                    <span style="color: red;">*</span></label>
+                <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+
+                    <div style="margin-bottom: 15px;">
+                        <input type="radio" id="health" name="reason" value="تغيب الأستاذ بسبب ظرف صحي طارئ" required>
+                        <label for="health" style="font-weight: 600; margin-right: 8px; cursor: pointer;">أسباب صحية
+                            (ظرف صحي، فحوصات...)</label>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <input type="radio" id="family" name="reason" value="تغيب الأستاذ لظرف عائلي طارئ">
+                        <label for="family" style="font-weight: 600; margin-right: 8px; cursor: pointer;">أسباب عائلية
+                            (مناسبة، ظرف عائلي...)</label>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <input type="radio" id="professional" name="reason"
+                            value="تغيب الأستاذ للمشاركة في دورة تكوينية ومهمة رسمية">
+                        <label for="professional" style="font-weight: 600; margin-right: 8px; cursor: pointer;">أسباب
+                            مهنية (دورة تكوينية، اجتماع إداري...)</label>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <input type="radio" id="personal" name="reason" value="تغيب الأستاذ لظرف خاص">
+                        <label for="personal" style="font-weight: 600; margin-right: 8px; cursor: pointer;">أسباب شخصية
+                            (ظرف خاص...)</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="emergency" name="reason" value="تغيب الأستاذ بسبب ظروف قاهرة ومستعجلة">
+                        <label for="emergency" style="font-weight: 600; margin-right: 8px; cursor: pointer;">أسباب طارئة
+                            (ظروف قاهرة ومستعجلة...)</label>
+                    </div>
+
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                ✅ تأكيد ونشر الإعلان للتلاميذ المعنيين
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

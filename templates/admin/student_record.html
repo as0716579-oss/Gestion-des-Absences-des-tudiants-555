@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}سجل التلميذ الشامل - ثانوية الإمام مالك{% endblock %}
+
+{% block content %}
+<section class="section animate-fade-in">
+    <div class="container" style="max-width: 1200px;">
+
+        <!-- Header -->
+        <div class="card glass-panel"
+            style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; border-right: 5px solid var(--primary-color);">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div
+                    style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 700;">
+                    {{ student.first_name[0] }}
+                </div>
+                <div>
+                    <h1 style="font-size: 2rem; color: #0f172a; margin-bottom: 5px;">{{ student.first_name }} {{
+                        student.last_name }}</h1>
+                    <p
+                        style="color: var(--text-secondary); font-family: 'Outfit'; font-size: 1.1rem; margin-bottom: 5px;">
+                        رقم مسار: <span style="font-weight: 700;">{{ student.student_number }}</span></p>
+                    <p style="color: var(--text-secondary); font-size: 1rem;">القسم: <span
+                            style="font-weight: 600; color: var(--primary-color);">{{ student.grade or 'غير محدد'
+                            }}</span></p>
+                </div>
+            </div>
+            <div style="text-align: left; display: flex; flex-direction: column; gap: 10px; align-items: flex-end;">
+                <a href="{{ url_for('admin.manage_students') }}" class="btn btn-outline"
+                    style="display: inline-block;">🔙 العودة لقائمة التلاميذ</a>
+                <div
+                    style="background: {% if student.user.status == 'active' %}#dcfce7; color: #16a34a;{% else %}#fff7ed; color: #ea580c;{% endif %} padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 10px;">
+                    <span>{{ '✅' if student.user.status == 'active' else '⏳' }}</span> حالة الحساب: {{ 'نشط' if
+                    student.user.status == 'active' else 'معلق' }}
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 30px;">
+
+            <!-- Absences Section -->
+            <div class="card" style="padding: 25px;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px;">
+                    <h3 style="color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+                        <span>📅</span> سجل الغياب التعريفي
+                    </h3>
+                    <div
+                        style="background: #fee2e2; color: #ef4444; padding: 5px 12px; border-radius: 12px; font-weight: 700; font-size: 0.9rem;">
+                        المجموع: {{ total_absent_hours }} ساعة
+                    </div>
+                </div>
+
+                {% if absences %}
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; color: #64748b; text-align: right; position: sticky; top: 0;">
+                                <th style="padding: 12px; border-radius: 0 8px 8px 0;">التاريخ</th>
+                                <th style="padding: 12px;">التوقيت / الحصة</th>
+                                <th style="padding: 12px;">المادة</th>
+                                <th style="padding: 12px; border-radius: 8px 0 0 8px;">الأستاذ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in absences %}
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding: 12px; font-weight: 600; color: #334155;">{{ item.date.strftime('%Y-%m-%d') }}</td>
+                                <td style="padding: 12px; color: #64748b; font-size: 0.9rem;">{{ item.time_label }}</td>
+                                <td style="padding: 12px; color: var(--primary-color); font-size: 0.9rem; font-weight: 700;">{{ item.subject_name }}</td>
+                                <td style="padding: 12px; color: #64748b; font-size: 0.9rem; font-weight: 600;">{{ item.teacher_name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">✨</div>
+                    <p>لم يسجل أي غياب لهذا التلميذ.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Disciplinary Reports Section -->
+            <div class="card" style="padding: 25px; border-right: 4px solid #ef4444;">
+                <h3
+                    style="border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px; color: #0f172a; display: flex; align-items: center; gap: 10px;">
+                    <span>⚖️</span> التقارير التأديبية
+                </h3>
+
+                {% if reports %}
+                <div style="display: flex; flex-direction: column; gap: 15px; max-height: 300px; overflow-y: auto;">
+                    {% for report in reports %}
+                    <div style="background: #fff5f5; border: 1px solid #fecaca; padding: 15px; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span
+                                style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">{{
+                                report.category }}</span>
+                            <span style="color: #94a3b8; font-size: 0.8rem;">{{ report.created_at.strftime('%Y-%m-%d')
+                                }}</span>
+                        </div>
+                        <p style="color: #475569; font-size: 0.95rem; margin-bottom: 10px; line-height: 1.5;">{{
+                            report.reason }}</p>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0; font-weight: 600;">الأستاذ: {{
+                            report.teacher_name }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">🛡️</div>
+                    <p>سجل تأديبي نظيف.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Grades Section -->
+            <div class="card" style="padding: 25px; grid-column: 1 / -1;">
+                <h3
+                    style="border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px; color: #0f172a; display: flex; align-items: center; gap: 10px;">
+                    <span>📊</span> النقط حسب المواد
+                </h3>
+
+                {% if grades %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; color: #64748b; text-align: center;">
+                                <th style="padding: 15px; border-radius: 0 8px 8px 0; text-align: right;">المادة /
+                                    الأستاذ</th>
+                                <th style="padding: 15px;">الفرض 1</th>
+                                <th style="padding: 15px;">الفرض 2</th>
+                                <th style="padding: 15px;">الفرض 3</th>
+                                <th style="padding: 15px;">الفرض 4</th>
+                                <th style="padding: 15px; border-radius: 8px 0 0 8px;">الأنشطة المندمجة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grade in grades %}
+                            <tr style="border-bottom: 1px solid #f1f5f9; text-align: center;">
+                                <td style="padding: 15px; text-align: right;">
+                                    <div style="font-weight: 700; color: var(--primary-color);">{{ grade.teacher_subject
+                                        }}</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">ذ. {{ grade.teacher_name }}</div>
+                                </td>
+                                <td style="padding: 15px; font-family: 'Outfit'; font-weight: 600;">{{ grade.exam1 or
+                                    '-' }}</td>
+                                <td style="padding: 15px; font-family: 'Outfit'; font-weight: 600;">{{ grade.exam2 or
+                                    '-' }}</td>
+                                <td style="padding: 15px; font-family: 'Outfit'; font-weight: 600;">{{ grade.exam3 or
+                                    '-' }}</td>
+                                <td style="padding: 15px; font-family: 'Outfit'; font-weight: 600;">{{ grade.exam4 or
+                                    '-' }}</td>
+                                <td style="padding: 15px; font-family: 'Outfit'; font-weight: 600;">{{ grade.activities
+                                    or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">📝</div>
+                    <p>لم يتم تسجيل أي نقط لهذا التلميذ بعد.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Notes Section -->
+            <div class="card" style="padding: 25px; grid-column: 1 / -1;">
+                <h3
+                    style="border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px; color: #0f172a; display: flex; align-items: center; gap: 10px;">
+                    <span>📝</span> الملاحظات العامة للأساتذة
+                </h3>
+
+                {% if notes %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+                    {% for note in notes %}
+                    <div
+                        style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; border-right: 3px solid var(--accent-color);">
+                        <p
+                            style="color: #64748b; font-size: 0.8rem; margin-bottom: 5px; display: flex; justify-content: space-between;">
+                            <span>الأستاذ: {{ note.teacher_name }}</span>
+                            <span>{{ note.created_at.strftime('%Y-%m-%d') }}</span>
+                        </p>
+                        <p style="color: var(--text-primary); margin: 0; line-height: 1.6;">{{ note.content }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">🗒️</div>
+                    <p>لا توجد ملاحظات مسجلة.</p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

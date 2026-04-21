@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar animate-fade-in">
+        <div
+            style="text-align: center; margin-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px;">
+            <img src="/static/images/logo.png" alt="Logo" style="height: 60px; margin-bottom: 15px;">
+            <h2 style="color: white; font-size: 1.2rem; margin: 0;">فضاء التلميذ</h2>
+            <p style="color: rgba(255,255,255,0.6); font-size: 0.8rem; margin-top: 5px;">{{
+                current_user.student.first_name }} {{ current_user.student.last_name }}</p>
+        </div>
+
+        <nav>
+            <a href="{{ url_for('student_dashboard') }}"
+                class="sidebar-link {% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+                <span>🏠</span> الرئيسية
+            </a>
+            <a href="{{ url_for('student.absence_details') }}"
+                class="sidebar-link {% if request.endpoint == 'student.absence_details' %}active{% endif %}">
+                <span>📅</span> سجل الغياب
+            </a>
+            <a href="{{ url_for('student.feedback') }}"
+                class="sidebar-link {% if request.endpoint == 'student.feedback' %}active{% endif %}">
+                <span>💬</span> الملاحظات التربوية
+            </a>
+            <a href="{{ url_for('student.grades') }}"
+                class="sidebar-link {% if request.endpoint == 'student.grades' %}active{% endif %}">
+                <span>📊</span> النتائج والنقط
+            </a>
+            <a href="{{ url_for('student.reports') }}"
+                class="sidebar-link {% if request.endpoint == 'student.reports' %}active{% endif %}">
+                <span>⚠️</span> سجل التقارير
+            </a>
+            <a href="{{ url_for('student.services') }}"
+                class="sidebar-link {% if request.endpoint == 'student.services' %}active{% endif %}">
+                <span>📄</span> الخدمات والوثائق
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="margin-top: 40px; color: #fca5a5;">
+                <span>🚪</span> تسجيل الخروج
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main style="padding: 40px; background: var(--bg-main);">
+        <div class="container-fluid">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div style="margin-bottom: 20px; padding: 14px 20px; border-radius: 10px; font-weight: 600;
+                    {% if category == 'warning' %}background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;
+                    {% elif category == 'success' %}background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;
+                    {% else %}background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<style>
+    /* Ensure the base.html layout doesn't interfere */
+    nav.glass-panel {
+        display: none !important;
+    }
+
+    footer {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+</style>
+{% endblock %}

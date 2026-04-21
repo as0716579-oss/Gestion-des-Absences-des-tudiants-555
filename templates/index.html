@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}الرئيسية - ثانوية الإمام مالك الإعدادية{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="animate-fade-in"
+    style="position: relative; height: 650px; display: flex; align-items: center; overflow: hidden; background: #000;">
+    <img src="/static/images/school_hero_modern_1772784554355.png" alt="Hero"
+        style="position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0.6;">
+    <div class="container" style="position: relative; z-index: 2; text-align: center; color: white;">
+        <h1 style="font-size: 3.5rem; color: white; margin-bottom: 20px; text-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+            مرحباً بكم في الموقع الرسمي لثانوية الإمام مالك الإعدادية</h1>
+        <p style="font-size: 1.4rem; max-width: 900px; margin: 0 auto 40px; line-height: 1.8; opacity: 0.9;">مؤسسة
+            تعليمية تسعى إلى التميز في التربية والتعليم، وتعمل على تطوير قدرات التلاميذ وإعدادهم لمستقبل أفضل.</p>
+        <div style="display: flex; gap: 20px; justify-content: center;">
+            <a href="{{ url_for('auth.unified_login') }}?role=teacher" class="btn btn-primary"
+                style="padding: 15px 40px; font-size: 1.1rem;">تسجيل دخول الأستاذ</a>
+            <a href="{{ url_for('auth.unified_login') }}?role=student" class="btn btn-secondary"
+                style="padding: 15px 40px; font-size: 1.1rem;">تسجيل دخول التلميذ</a>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="section" style="background: white;">
+    <div class="container">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;">
+            <div>
+                <h2 style="font-size: 2.5rem; margin-bottom: 30px; position: relative; padding-bottom: 15px;">
+                    عن المؤسسة
+                    <span
+                        style="position: absolute; bottom: 0; right: 0; width: 80px; height: 4px; background: var(--accent-color);"></span>
+                </h2>
+                <p
+                    style="font-size: 1.2rem; color: var(--text-secondary); line-height: 2; text-align: justify; margin-bottom: 30px;">
+                    تعد ثانوية الإمام مالك الإعدادية بمكناس إحدى المؤسسات التعليمية التي تسعى إلى توفير بيئة تعليمية
+                    محفزة على التعلم والإبداع، حيث تعمل الإدارة والأطر التربوية على مواكبة التلاميذ في مسارهم الدراسي
+                    وتنمية مهاراتهم العلمية والتربوية.
+                </p>
+                <a href="/about" class="btn btn-outline" style="padding: 12px 30px;">اقرأ المزيد عن تاريخنا</a>
+            </div>
+            <div style="position: relative;">
+                <img src="/static/images/school_classroom_modern_1772784478515.png" alt="School"
+                    style="width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+                <div
+                    style="position: absolute; -bottom: 20px; -left: 20px; background: var(--primary-color); color: white; padding: 20px 40px; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+                    <h3 style="color: white; margin: 0; font-size: 1.5rem;">جودة التعليم</h3>
+                    <p style="margin: 0; opacity: 0.8;">بيئة محفزة للإبداع</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Announcements Section -->
+<section id="announcements" class="section" style="background: var(--bg-main);">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h2 style="font-size: 2.5rem;">الإعلانات الإدارية</h2>
+            <p style="color: var(--text-secondary);">ابق على اطلاع بآخر المستجدات والإعلانات الرسمية</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;">
+            {% if announcements %}
+            {% for ann in announcements %}
+            <div class="card animate-fade-in">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <span
+                        style="background: rgba(30, 58, 138, 0.1); color: var(--primary-color); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">إعلان
+                        إداري</span>
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">{{ ann.created_at.strftime('%Y-%m-%d')
+                        }}</span>
+                </div>
+                <h3 style="font-size: 1.4rem; margin-bottom: 15px;">{{ ann.title }}</h3>
+                <p
+                    style="color: var(--text-secondary); margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-clamp: 3;">
+                    {{ ann.content }}</p>
+                <a href="#"
+                    style="color: var(--primary-color); font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                    قراءة المزيد <span>←</span>
+                </a>
+            </div>
+            {% endfor %}
+            {% else %}
+            <!-- Placeholder for demo if no DB records -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <span
+                        style="background: rgba(30, 58, 138, 0.1); color: var(--primary-color); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">إعلان</span>
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">2026-03-01</span>
+                </div>
+                <h3 style="font-size: 1.4rem; margin-bottom: 15px;">إعلان: غياب أستاذ الرياضيات</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">تعلم الإدارة التلاميذ أن حصة الرياضيات يوم
+                    الثلاثاء سيتم تعويضها لاحقاً.</p>
+                <a href="#"
+                    style="color: var(--primary-color); font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">قراءة
+                    المزيد ←</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- News Section -->
+<section id="news" class="section" style="background: white;">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h2 style="font-size: 2.5rem;">آخر أخبار الأنشطة</h2>
+            <p style="color: var(--text-secondary);">متابعة حية لأنشطة وفعاليات المؤسسة</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;">
+            <!-- Dummy News 1 -->
+            <div class="card news-card">
+                <img src="/static/images/school_students_activity_1772784508801.png" alt="Activity"
+                    class="news-card-img">
+                <div class="news-card-content">
+                    <h3 style="font-size: 1.3rem;">تنظيم نشاط ثقافي بالمؤسسة</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">نظمت ثانوية الإمام مالك نشاطاً ثقافياً
+                        يهدف إلى تنمية روح الإبداع لدى التلاميذ.</p>
+                    <a href="#" class="btn btn-outline" style="width: 100%;">اقرأ الخبر كاملاً</a>
+                </div>
+            </div>
+            <!-- Dummy News 2 -->
+            <div class="card news-card">
+                <img src="/static/images/school_library_modern_1772784492426.png" alt="Activity" class="news-card-img">
+                <div class="news-card-content">
+                    <h3 style="font-size: 1.3rem;">حفل تكريم المتفوقين</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">احتفاءً بالتميز، نظمت المؤسسة حفلاً
+                        لتوزيع الجوائز على التلاميذ المتفوقين في الأسدوس الأول.</p>
+                    <a href="#" class="btn btn-outline" style="width: 100%;">اقرأ الخبر كاملاً</a>
+                </div>
+            </div>
+            <!-- Dummy News 3 -->
+            <div class="card news-card">
+                <img src="/static/images/gallery3.png" alt="Activity" class="news-card-img">
+                <div class="news-card-content">
+                    <h3 style="font-size: 1.3rem;">اليوم الرياضي السنوي</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">بمشاركة واسعة من التلاميذ والأساتذة،
+                        شهدت المؤسسة يوماً رياضياً حافلاً بالأنشطة البدنية والمنافسات.</p>
+                    <a href="#" class="btn btn-outline" style="width: 100%;">اقرأ الخبر كاملاً</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background: #eff6ff;">
+    <div class="container">
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; text-align: center;">
+            <div class="card">
+                <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;">📚</div>
+                <h3>تعليم متميز</h3>
+                <p style="color: var(--text-secondary);">برامج تعليمية مواكبة لأحدث المعايير التربوية.</p>
+            </div>
+            <div class="card">
+                <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;">💻</div>
+                <h3>منصة رقمية</h3>
+                <p style="color: var(--text-secondary);">تواصل فعال بين الإدارة، الأساتذة، والتلاميذ.</p>
+            </div>
+            <div class="card">
+                <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;">🏆</div>
+                <h3>توجيه مستمر</h3>
+                <p style="color: var(--text-secondary);">مواكبة وتوجيه دائم لضمان نجاح المسار الدراسي.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

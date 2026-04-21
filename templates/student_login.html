@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل دخول التلميذ - ثانوية الإمام مالك الإعدادية{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Cairo', sans-serif;
+    }
+    .auth-section {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #eff6ff, #dbeafe, #bfdbfe);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+    }
+    
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .auth-bg-shapes {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    .shape-1 {
+        position: absolute;
+        width: 600px; height: 600px;
+        background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, rgba(0,0,0,0) 70%);
+        top: -100px; right: -200px;
+        border-radius: 50%;
+        animation: float 10s ease-in-out infinite alternate;
+    }
+    
+    .shape-2 {
+        position: absolute;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, rgba(0,0,0,0) 70%);
+        bottom: -150px; left: -100px;
+        border-radius: 50%;
+        animation: float 12s ease-in-out infinite alternate-reverse;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0) scale(1); }
+        100% { transform: translateY(30px) scale(1.05); }
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 1);
+        border-top: 1px solid rgba(59, 130, 246, 0.6);
+        box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.2);
+        border-radius: 24px;
+        padding: 50px;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 450px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px -12px rgba(59, 130, 246, 0.3);
+    }
+
+    .auth-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        background: linear-gradient(to right, #1d4ed8, #2563eb);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-align: center;
+    }
+
+    .auth-subtitle {
+        color: #475569;
+        text-align: center;
+        margin-bottom: 40px;
+        font-size: 1.05rem;
+    }
+
+    .input-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .input-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 700;
+        color: #1e40af;
+        font-size: 0.95rem;
+    }
+
+    .auth-input {
+        width: 100%;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        background: rgba(255, 255, 255, 0.9);
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .auth-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+    }
+    
+    .auth-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .auth-btn {
+        width: 100%;
+        padding: 16px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        font-family: 'Cairo', sans-serif;
+        color: white;
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .auth-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 50%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transform: skewX(-20deg);
+        transition: 0.5s;
+    }
+    
+    .auth-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -5px rgba(37, 99, 235, 0.5);
+    }
+    
+    .auth-btn:hover::after {
+        left: 150%;
+    }
+
+    .links-container {
+        text-align: center;
+        padding-top: 25px;
+        margin-top: 25px;
+        border-top: 1px solid rgba(37, 99, 235, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .auth-link {
+        color: #2563eb;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+    
+    .auth-link:hover {
+        color: #1d4ed8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-section animate-fade-in">
+    <div class="auth-bg-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+
+    <div class="glass-card">
+        <div style="text-align: center; margin-bottom: 35px;">
+            <div style="font-size: 3.5rem; margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(59,130,246,0.3));">👨‍🎓</div>
+            <h2 class="auth-title">فضاء التلميذ</h2>
+            <p class="auth-subtitle">يرجى تسجيل الدخول لمتابعة دروسك وغيابك</p>
+        </div>
+
+        <form method="POST">
+            <div class="input-group">
+                <label class="input-label">رقم مسار (اسم الدخول)</label>
+                <input type="text" name="email" id="email" class="auth-input" required placeholder="مثال: S123456">
+            </div>
+
+            <div class="input-group" style="margin-bottom: 30px;">
+                <label class="input-label">رقم البطاقة الوطنية (كلمة المرور)</label>
+                <input type="password" name="password" id="password" class="auth-input" required placeholder="رقم CIN">
+            </div>
+
+            <button type="submit" class="auth-btn">دخول</button>
+        </form>
+
+        <div class="links-container">
+            <a href="{{ url_for('auth.forgot_password') }}" class="auth-link">نسيت كلمة المرور؟</a>
+            <span style="color: #64748b; font-size: 0.9rem;">ليس لديك حساب؟ <a href="{{ url_for('auth.student_register') }}" class="auth-link" style="margin-right: 5px;">أنشئ حساباً جديداً</a></span>
+        </div>
+    </div>
+</section>
+{% endblock %}

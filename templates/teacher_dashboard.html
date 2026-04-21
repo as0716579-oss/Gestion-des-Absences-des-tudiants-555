@@ -1,0 +1,111 @@
+{% extends "teacher/layout.html" %}
+
+{% block title %}لوحة تحكم الأستاذ - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 40px;">
+        <h1 style="font-size: 2.2rem; color: var(--primary-color);">مرحباً، {{"الأستاذ " ~
+            current_user.email.split('@')[0]}} 👋</h1>
+        <p style="color: var(--text-secondary); font-size: 1.1rem;">أهلاً بك في لوحة التحكم الخاصة بالأطر التربوية.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+        <!-- Quick Stats Cards -->
+        <div class="card" style="border-right: 4px solid var(--primary-color);">
+            <p style="color: var(--text-secondary);">إجمالي التلاميذ</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0;">{{ stats.total_students if stats else '150' }}</h2>
+            <span style="color: var(--text-muted); font-size: 0.9rem;">تلميذ مسجل في المؤسسة</span>
+        </div>
+
+        <div class="card" style="border-right: 4px solid var(--accent-color);">
+            <p style="color: var(--text-secondary);">الغياب المسجل اليوم</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: var(--accent-color);">{{ stats.today_attendance if
+                stats else '12' }}</h2>
+            <span style="color: var(--text-muted); font-size: 0.9rem;">حالة غياب تم رصدها</span>
+        </div>
+
+        <div class="card" style="border-right: 4px solid #8b5cf6;">
+            <p style="color: var(--text-secondary);">التقارير المرفوعة</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: #8b5cf6;">{{ stats.reports_count if stats else 0 }}
+            </h2>
+            <a href="{{ url_for('teacher.reports') }}"
+                style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">إدارة التقارير ←</a>
+        </div>
+    </div>
+
+    <!-- Schedules Section -->
+    <div style="margin-top: 50px;">
+        <h2 style="margin-bottom: 25px;">📅 استعمالات الزمن</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;">
+            
+            <!-- Personal Schedule -->
+            <div class="card" style="border-top: 4px solid var(--accent-color);">
+                <h3 style="margin-bottom: 15px; color: var(--accent-color);">استعمال الزمن الخاص بك</h3>
+                {% if personal_schedule %}
+                    <div style="text-align: center;">
+                        {% if personal_schedule.file_path.replace('\\', '/').endswith('.pdf') %}
+                            <a href="{{ url_for('static', filename=personal_schedule.file_path.replace('\\', '/').split('static/')[-1]) }}" target="_blank" class="btn btn-primary" style="width: 100%; display: inline-block; padding: 10px;">
+                                📥 عرض الـ PDF
+                            </a>
+                        {% else %}
+                            <img src="{{ url_for('static', filename=personal_schedule.file_path.replace('\\', '/').split('static/')[-1]) }}" alt="استعمال الزمن" style="max-width: 100%; border-radius: 8px; margin-bottom: 15px; border: 1px solid #e2e8f0;">
+                            <a href="{{ url_for('static', filename=personal_schedule.file_path.replace('\\', '/').split('static/')[-1]) }}" target="_blank" class="btn btn-outline" style="width: 100%; display: inline-block; padding: 10px;">
+                                تكبير الصورة
+                            </a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--text-muted); text-align: center; padding: 20px;">لم تقم الإدارة برفع استعمال الزمن الخاص بك بعد.</p>
+                {% endif %}
+            </div>
+
+            <!-- Class Schedules -->
+            <div class="card" style="border-top: 4px solid var(--primary-color);">
+                <h3 style="margin-bottom: 15px; color: var(--primary-color);">استعمالات زمن الأقسام المسندة إليك</h3>
+                {% if class_schedules %}
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        {% for schedule in class_schedules %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                <span style="font-weight: 600;">قسم {{ schedule.title }}</span>
+                                <a href="{{ url_for('static', filename=schedule.file_path.replace('\\', '/').split('static/')[-1]) }}" target="_blank" style="color: var(--primary-color); font-weight: 700; text-decoration: none;">
+                                    عرض الملف 👁️
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--text-muted); text-align: center; padding: 20px;">لا توجد استعمالات زمن متوفرة للأقسام المسندة إليك.</p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <div style="margin-top: 50px;">
+        <h2 style="margin-bottom: 25px;">الوصول السريع</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px;">
+            <div class="card" style="display: flex; align-items: center; gap: 20px;">
+                <div style="font-size: 2rem; background: #f1f5f9; padding: 15px; border-radius: 12px;">📝</div>
+                <div>
+                    <h3 style="margin-bottom: 5px;">تسجيل الغياب</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">تسجيل حضور التلاميذ
+                        للحصص</p>
+                    <a href="{{ url_for('teacher.mark_attendance') }}" class="btn btn-primary"
+                        style="padding: 8px 20px; font-size: 0.9rem;">فتح السجل</a>
+                </div>
+            </div>
+            <div class="card" style="display: flex; align-items: center; gap: 20px;">
+                <div style="font-size: 2rem; background: #f1f5f9; padding: 15px; border-radius: 12px;">🔍</div>
+                <div>
+                    <h3 style="margin-bottom: 5px;">البحث والملاحظات</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">إضافة تقارير سلوكية
+                        للتلاميذ</p>
+                    <a href="{{ url_for('teacher.search_students') }}" class="btn btn-outline"
+                        style="padding: 8px 20px; font-size: 0.9rem;">بدء البحث</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

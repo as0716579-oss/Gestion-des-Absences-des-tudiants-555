@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة المواد الدراسية - الإدارة{% endblock %}
+
+{% block content %}
+<section class="section animate-fade-in">
+    <div class="container">
+        <div class="card glass-panel" style="margin-bottom: 40px; border-right: 5px solid var(--accent-color);">
+            <h1 style="font-weight: 700; color: var(--primary-color);">إدارة المواد الدراسية 📚</h1>
+            <p style="color: var(--text-secondary);">قائمة المواد المدرسة بالمؤسسة.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
+            {% for subject in subjects %}
+            <div class="card glass-panel animate-scale-in" style="text-align: center; padding: 30px;">
+                <div style="font-size: 2.5rem; margin-bottom: 15px;">📔</div>
+                <h4 style="font-weight: 700; color: var(--text-primary);">{{ subject }}</h4>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "student/layout.html" %}
+
+{% block title %}سجل التقارير - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 30px;">
+        <h1 style="font-size: 1.8rem; color: var(--primary-color); margin-bottom: 5px;">سجل التقارير التأديبية</h1>
+        <p style="color: var(--text-secondary);">استعراض التقارير السلوكية والدراسية المسجلة في حقك</p>
+    </div>
+
+    <!-- Reports History -->
+    {% if reports %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+        {% for rep in reports %}
+
+        {% set border_color = '#e2e8f0' %}
+        {% set bg_light = '#f8fafc' %}
+
+        {% if 'سلوكية' in rep.category %}
+        {% set border_color = '#f59e0b' %}
+        {% set bg_light = '#fffbeb' %}
+        {% elif 'دراسية' in rep.category %}
+        {% set border_color = '#3b82f6' %}
+        {% set bg_light = '#eff6ff' %}
+        {% elif 'تنظيمية' in rep.category %}
+        {% set border_color = '#a855f7' %}
+        {% set bg_light = '#faf5ff' %}
+        {% elif 'أخلاقية' in rep.category %}
+        {% set border_color = '#f97316' %}
+        {% set bg_light = '#fff7ed' %}
+        {% elif 'خطيرة' in rep.category %}
+        {% set border_color = '#ef4444' %}
+        {% set bg_light = '#fef2f2' %}
+        {% endif %}
+
+        <div class="card"
+            style="border: none; border-top: 4px solid {{ border_color }}; box-shadow: var(--shadow-md); background: {{ bg_light }}; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                <span
+                    style="background: {{ border_color }}; color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
+                    {{ rep.category }}
+                </span>
+                <span style="color: #64748b; font-size: 0.85rem; font-family: 'Outfit';">
+                    {{ rep.created_at.strftime('%Y-%m-%d') if rep.created_at else '' }}
+                </span>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #1e293b; font-weight: 600; line-height: 1.6; margin-bottom: 15px;">
+                "{{ rep.reason }}"
+            </p>
+
+            <div style="margin-top: auto; padding-top: 15px; border-top: 1px solid rgba(0,0,0,0.05);">
+                <div style="font-size: 0.9rem; color: #475569; font-weight: 600;">
+                    الأستاذ: {{ rep.teacher_name }}
+                </div>
+                <div style="font-size: 0.8rem; color: #64748b;">
+                    المادة: {{ rep.teacher_subject }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 50px 20px; border: none; box-shadow: var(--shadow-md);">
+        <div style="font-size: 3rem; margin-bottom: 15px;">🌟</div>
+        <h3 style="color: var(--text-primary); margin-bottom: 10px;">سجلك نظيف ممتاز!</h3>
+        <p style="color: var(--text-muted);">لا توجد أي تقارير تأديبية مسجلة في حقك حتى الآن. استمر في هذا الأداء
+            الرائع.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

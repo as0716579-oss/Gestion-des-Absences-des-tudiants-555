@@ -1,0 +1,86 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}لوحة تحكم الإدارة - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="font-size: 2.2rem; color: #0f172a;">نظام الإدارة المركزي ⚙️</h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">مرحباً بكم في لوحة تحكم ثانوية الإمام مالك.</p>
+        </div>
+        <a href="{{ url_for('admin.pending_approvals') }}" class="btn btn-primary"
+            style="padding: 12px 25px; border-radius: 12px; display: flex; align-items: center; gap: 10px;">
+            <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 6px;">3</span> طلبات تسجيل
+            معلقة
+        </a>
+    </div>
+
+    <!-- Stats Grid -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; margin-bottom: 50px;">
+        <div class="card"
+            style="border: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-right: 5px solid var(--primary-color);">
+            <p style="color: var(--text-secondary); font-weight: 600;">إجمالي التلاميذ</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: var(--primary-color);">{{ stats.total_students if stats
+                else '450' }}</h2>
+            <div style="font-size: 0.85rem; color: #059669; font-weight: 700;">↑ 5% من الشهر الماضي</div>
+        </div>
+        <div class="card"
+            style="border: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-right: 5px solid var(--accent-color);">
+            <p style="color: var(--text-secondary); font-weight: 600;">طاقم التدريس</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: var(--accent-color);">{{ stats.total_teachers if stats
+                else '32' }}</h2>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">حسابات مفعلة بالكامل</div>
+        </div>
+        <div class="card"
+            style="border: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-right: 5px solid #8b5cf6;">
+            <p style="color: var(--text-secondary); font-weight: 600;">فصول دراسية</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: #8b5cf6;">18</h2>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">عبر جميع الأسلاك</div>
+        </div>
+        <div class="card"
+            style="border: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-right: 5px solid #f59e0b;">
+            <p style="color: var(--text-secondary); font-weight: 600;">إعلانات نشطة</p>
+            <h2 style="font-size: 2.5rem; margin: 10px 0; color: #f59e0b;">{{ stats.active_announcements if stats else
+                '4' }}</h2>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">موجهة للعموم اليوم</div>
+        </div>
+    </div>
+
+    <!-- Management Sections -->
+    <h2 style="margin-bottom: 25px; color: #0f172a;">الإدارة السريعة</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px;">
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-size: 2.5rem; margin-bottom: 15px;">📢</div>
+                <h3 style="margin-bottom: 10px;">إدارة الإعلانات</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px;">نشر مستجدات المؤسسة
+                    وتعديل الإعلانات الموجهة للأطر والتلاميذ.</p>
+            </div>
+            <a href="{{ url_for('admin.manage_announcements') }}" class="btn btn-outline"
+                style="width: 100%; border-radius: 8px;">فتح لوحة الإعلانات</a>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-size: 2.5rem; margin-bottom: 15px;">👩‍🏫</div>
+                <h3 style="margin-bottom: 10px;">إدارة الأساتذة</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px;">تفعيل الحسابات
+                    الجديدة، مراجعة البيانات المهنية، وتتبع الأنشطة.</p>
+            </div>
+            <a href="{{ url_for('admin.manage_teachers') }}" class="btn btn-outline"
+                style="width: 100%; border-radius: 8px;">إدارة الطاقم</a>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-size: 2.5rem; margin-bottom: 15px;">👨‍🎓</div>
+                <h3 style="margin-bottom: 10px;">إدارة التلاميذ</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px;">إدارة قاعدة بيانات
+                    التلاميذ، أرقام مسار، والحالات الدراسية.</p>
+            </div>
+            <a href="{{ url_for('admin.manage_students') }}" class="btn btn-outline"
+                style="width: 100%; border-radius: 8px;">إدارة التلاميذ</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

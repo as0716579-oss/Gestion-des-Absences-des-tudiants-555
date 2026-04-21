@@ -1,0 +1,148 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}إدارة الأساتذة - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+
+    <!-- Title & Navigation -->
+    <div style="margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="font-size: 2rem; color: #0f172a;">👨‍🏫 إدارة الأساتذة</h1>
+            <p style="color: var(--text-secondary);">إضافة وتسيير حسابات الطاقم التربوي</p>
+        </div>
+        <button onclick="document.getElementById('teacher-modal').style.display='flex'" class="btn btn-primary"
+            style="border-radius: 10px;">
+            ➕ إضافة أستاذ جديد
+        </button>
+    </div>
+
+    <!-- Teachers List -->
+    <div class="card">
+        <h3 style="margin-bottom: 25px;">قائمة الأساتذة المسجلين</h3>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #f1f5f9; text-align: right;">
+                        <th style="padding: 15px; color: #64748b;">الاسم الكامل</th>
+                        <th style="padding: 15px; color: #64748b;">رقم مسار (Username)</th>
+                        <th style="padding: 15px; color: #64748b;">رقم البطاقة (Password)</th>
+                        <th style="padding: 15px; color: #64748b;">القسم المعين</th>
+                        <th style="padding: 15px; color: #64748b;">المادة</th>
+                        <th style="padding: 15px; color: #64748b;">العمليات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for teacher in teachers %}
+                    <tr style="border-bottom: 1px solid #f1f5f9; transition: var(--transition);"
+                        onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+                        <td style="padding: 15px; font-weight: 600;">{{ teacher.first_name }} {{ teacher.last_name }}
+                        </td>
+                        <td style="padding: 15px; font-family: 'Outfit';">{{ teacher.user.email }}</td>
+                        <td style="padding: 15px; font-family: 'Outfit'; color: #64748b;">{{ teacher.national_id }}</td>
+                        <td style="padding: 15px;">
+                            <span
+                                style="background: #f0fdf4; color: #16a34a; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                                {{ teacher.grade or 'غير معين' }}
+                            </span>
+                        </td>
+                        <td style="padding: 15px; color: #64748b;">{{ teacher.subject or '---' }}</td>
+                        <td style="padding: 15px;">
+                            <a href="{{ url_for('admin.declare_absence', teacher_id=teacher.user_id) }}"
+                                class="btn btn-primary"
+                                style="font-size: 0.8rem; padding: 5px 10px; border-radius: 5px; text-decoration: none; margin-left: 10px;">
+                                📅 إعلان غياب
+                            </a>
+                            <a href="{{ url_for('admin.delete_teacher', user_id=teacher.user_id) }}"
+                                onclick="return confirm('هل أنت متأكد من حذف هذا الأستاذ؟ سيتم حذف حسابه نهائياً.')"
+                                style="color: #ef4444; text-decoration: none; font-size: 0.9rem; font-weight: 600;">حذف</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="padding: 40px; text-align: center; color: #94a3b8;">لا يوجد أساتذة مسجلين
+                            حالياً.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Teacher Modal -->
+<div id="teacher-modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 550px; padding: 35px; position: relative; max-height: 90vh; overflow-y: auto;">
+        <button onclick="document.getElementById('teacher-modal').style.display='none'"
+            style="position: absolute; top: 20px; left: 20px; border: none; background: none; font-size: 1.5rem; cursor: pointer; color: #94a3b8;">&times;</button>
+        <h3 style="margin-bottom: 25px; text-align: center;">إضافة أستاذ جديد</h3>
+        <form action="{{ url_for('admin.manage_teachers') }}" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">الاسم الشخصي</label>
+                    <input type="text" name="first_name" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">الاسم العائلي</label>
+                    <input type="text" name="last_name" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم مسار (المستخدم)</label>
+                    <input type="text" name="massar" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم البطاقة (كلمة
+                        المرور)</label>
+                    <input type="text" name="cin" required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">البريد الإلكتروني الشخصي (لاستعادة
+                    الحساب)</label>
+                <input type="email" name="email" required
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">الأقسام المعينة (يمكن اختيار
+                        أكثر من قسم عبر ضغط Ctrl)</label>
+                    <select name="grades" multiple required
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; height: 100px;">
+                        {% for class in class_list %}
+                        <option value="{{ class }}">{{ class }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">المادة المدرسة</label>
+                    <select name="subject" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: inherit; background: white;">
+                        <option value="">-- اختر المادة --</option>
+                        {% for sub in all_subjects %}
+                        <option value="{{ sub }}">{{ sub }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; border-radius: 8px;">حفظ
+                بيانات الأستاذ</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Close modal on outside click
+    window.onclick = function (event) {
+        let modal = document.getElementById('teacher-modal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+{% endblock %}

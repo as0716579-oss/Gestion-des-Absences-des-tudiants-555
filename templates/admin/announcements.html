@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة الإعلانات - لوحة التحكم{% endblock %}
+
+{% block content %}
+<section class="section animate-fade-in">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <h1 style="font-weight: 700; color: var(--primary-color);">إدارة الإعلانات والمستجدات 📢</h1>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline" style="padding: 8px 20px;">العودة للوحة
+                التحكم</a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px; align-items: start;">
+            <!-- Create Form -->
+            <div class="card glass-panel"
+                style="border-top: 5px solid var(--primary-color); position: sticky; top: 120px;">
+                <h3 style="margin-bottom: 25px; font-weight: 700; display: flex; align-items: center; gap: 10px;">✨ نشر
+                    إعلان جديد</h3>
+                <form method="POST">
+                    <div style="margin-bottom: 20px;">
+                        <label for="title" style="display: block; margin-bottom: 8px; font-weight: 600;">عنوان
+                            الإعلان:</label>
+                        <input type="text" id="title" name="title" required
+                            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label for="content" style="display: block; margin-bottom: 8px; font-weight: 600;">المحتوى
+                            التفصيلي:</label>
+                        <textarea id="content" name="content" rows="6" required
+                            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; resize: vertical;"></textarea>
+                    </div>
+                    <div style="margin-bottom: 30px;">
+                        <label for="target_audience"
+                            style="display: block; margin-bottom: 8px; font-weight: 600;">الجمهور المستهدف:</label>
+                        <select name="target_audience" id="target_audience"
+                            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: white;">
+                            <option value="all">الجميع (عام)</option>
+                            <option value="teachers">طاقم الأساتذة فقط</option>
+                            <option value="students">التلاميذ وأولياء الأمور</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">🚀 نشر الإعلان
+                        الآن</button>
+                </form>
+            </div>
+
+            <!-- History List -->
+            <div class="announcement-history">
+                <h3
+                    style="margin-bottom: 25px; font-weight: 700; border-right: 4px solid var(--accent-color); padding-right: 15px;">
+                    الإعلانات المنشورة سابقاً</h3>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    {% for a in announcements %}
+                    <div class="card glass-panel animate-scale-in"
+                        style="border-right: 4px solid {% if a.target_audience == 'teachers' %}var(--accent-color){% elif a.target_audience == 'students' %}var(--success-color){% else %}var(--primary-color){% endif %};">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <h4 style="font-weight: 700; color: var(--primary-color);">{{ a.title }}</h4>
+                            <span
+                                style="font-size: 0.75rem; background: #f1f5f9; padding: 4px 10px; border-radius: 20px; color: var(--text-muted);">{{
+                                a.created_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                        <p style="color: var(--text-secondary); line-height: 1.6; font-size: 0.95rem;">{{ a.content |
+                            nl2br }}</p>
+                        <div
+                            style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px;">
+                            <span
+                                style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">المستهدف:</span>
+                            <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary-color);">{% if
+                                a.target_audience=='all' %}الجميع{% elif a.target_audience=='teachers' %}الأساتذة{% else
+                                %}التلاميذ{% endif %}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        <p>لا توجد إعلانات سابقة حالياً.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

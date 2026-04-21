@@ -1,0 +1,106 @@
+{% extends "teacher/layout.html" %}
+
+{% block title %}تسجيل الغياب - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1 style="font-size: 1.8rem; color: var(--primary-color); margin-bottom: 5px;">تسجيل الغياب اليومي</h1>
+            <p style="color: var(--text-secondary);">يرجى تحديد القسم والحصة لبدء رصد الغياب</p>
+        </div>
+        <div style="color: var(--text-muted); font-weight: 600;">{{ now.strftime('%Y-%m-%d') if now else '2026-03-06' }}
+        </div>
+    </div>
+
+    <form method="POST">
+        <!-- Controls -->
+        <div class="card"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 30px; background: #ffffff;">
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 700;">القسم</label>
+                <select name="class" onchange="window.location.href='?class='+this.value"
+                    style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc;">
+                    {% for class in class_list %}
+                    <option value="{{ class }}" {% if current_class==class %}selected{% endif %}>
+                        {{ class }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 700;">التاريخ</label>
+                <input type="date" name="date" value="{{ today or '2026-03-06' }}" required
+                    style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; font-family: inherit;">
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 700;">الحصة</label>
+                <select name="period" required
+                    style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc;">
+                    <optgroup label="الفترة الصباحية">
+                        <option value="1">الفترة 1 (08:30 - 09:30)</option>
+                        <option value="2">الفترة 2 (09:30 - 10:30)</option>
+                        <option value="3">الفترة 3 (10:30 - 11:30)</option>
+                        <option value="4">الفترة 4 (11:30 - 12:30)</option>
+                    </optgroup>
+                    <optgroup label="الفترة المسائية">
+                        <option value="5">الفترة 5 (14:30 - 15:30)</option>
+                        <option value="6">الفترة 6 (15:30 - 16:30)</option>
+                        <option value="7">الفترة 7 (16:30 - 17:30)</option>
+                        <option value="8">الفترة 8 (17:30 - 18:30)</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+
+        <!-- Student List -->
+        <div class="card" style="padding: 0; overflow: hidden; border: none; box-shadow: var(--shadow-md);">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--primary-color); color: white;">
+                        <th style="padding: 18px 25px; text-align: right;">اسم التلميذ</th>
+                        <th style="padding: 18px 25px; text-align: right;">رقم مسار</th>
+                        <th style="padding: 18px 25px; text-align: center;">حالة الغياب</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr style="border-bottom: 1px solid #f1f5f9; transition: var(--transition);">
+                        <td style="padding: 18px 25px; font-weight: 600;">{{ student.first_name }} {{ student.last_name
+                            }}</td>
+                        <td style="padding: 18px 25px; color: var(--text-secondary); font-family: 'Outfit';">{{
+                            student.student_number }}</td>
+                        <td style="padding: 18px 25px;">
+                            <div style="display: flex; justify-content: center; gap: 30px;">
+                                <label
+                                    style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--accent-color); font-weight: 700;">
+                                    <input type="radio" name="status_{{ student.user_id }}" value="present" checked
+                                        style="width: 20px; height: 20px; accent-color: var(--accent-color);"> حاضر
+                                </label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: #ef4444; font-weight: 700;">
+                                    <input type="radio" name="status_{{ student.user_id }}" value="absent"
+                                        style="width: 20px; height: 20px; accent-color: #ef4444;"> غائب
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not students %}
+                    <tr>
+                        <td colspan="3" style="padding: 40px; text-align: center; color: var(--text-muted);">لا يوجد
+                            تلاميذ في هذا القسم حالياً.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 30px; text-align: left;">
+            <button type="submit" class="btn btn-primary"
+                style="padding: 15px 50px; border-radius: 12px; font-size: 1.1rem;">
+                حفظ سجل الغياب ✓
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

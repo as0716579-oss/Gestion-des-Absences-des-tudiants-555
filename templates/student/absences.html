@@ -1,0 +1,69 @@
+{% extends "student/layout.html" %}
+
+{% block title %}سجل الغياب - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 30px;">
+        <h1 style="font-size: 1.8rem; color: var(--primary-color); margin-bottom: 5px;">تفاصيل الغياب</h1>
+        <p style="color: var(--text-secondary);">هنا يمكنك متابعة جميع حصص الغياب المسجلة باسمك.</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+        <div class="card" style="background: white; border-right: 4px solid #ef4444; padding: 20px;">
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">إجمالي حصص الغياب</p>
+            <h3 style="font-size: 1.8rem; margin: 10px 0;">{{ absences|length if absences else '0' }} حصة</h3>
+        </div>
+        <div class="card" style="background: white; border-right: 4px solid var(--accent-color); padding: 20px;">
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">إجمالي ساعات الغياب</p>
+            <h3 style="font-size: 1.8rem; margin: 10px 0;">{{ absences|length if absences else '0' }} ساعة</h3>
+        </div>
+        <div class="card" style="background: white; border-right: 4px solid #10b981; padding: 20px;">
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">الوضع الحالي</p>
+            <h3 style="font-size: 1.4rem; margin: 10px 0; color: #10b981;">قيد المتابعة</h3>
+        </div>
+    </div>
+
+    <div class="card"
+        style="padding: 0; overflow: hidden; border: none; box-shadow: var(--shadow-md); background: white;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: var(--primary-color); color: white;">
+                    <th style="padding: 18px 25px; text-align: right;">التاريخ</th>
+                    <th style="padding: 18px 25px; text-align: right;">الحصة</th>
+                    <th style="padding: 18px 25px; text-align: right;">المادة</th>
+                    <th style="padding: 18px 25px; text-align: right;">الأستاذ</th>
+                    <th style="padding: 18px 25px; text-align: center;">الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if absences %}
+                {% for a in absences %}
+                <tr style="border-bottom: 1px solid #f1f5f9; transition: var(--transition);"
+                    onmouseover="this.style.background='#f8fafc';" onmouseout="this.style.background='white';">
+                    <td style="padding: 18px 25px; font-family: 'Outfit'; font-weight: 600; color: var(--primary-color);">
+                        {{ a.date.strftime('%Y-%m-%d') if a.date else '' }}</td>
+                    <td style="padding: 18px 25px; font-weight: 600;">الحصة {{ a.period }}</td>
+                    <td style="padding: 18px 25px; color: var(--primary-color); font-weight: 700;">{{ a.subject_name }}</td>
+                    <td style="padding: 18px 25px; font-size: 0.9rem; color: #64748b;">{{ a.teacher_name }}</td>
+                    <td style="padding: 18px 25px; text-align: center;">
+                        <span style="background: #fee2e2; color: #ef4444; padding: 5px 15px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">غير مبرر</span>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4" style="padding: 60px; text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 15px;">🌟</div>
+                        <h3 style="color: #10b981;">سجل نظيف تماماً!</h3>
+                        <p style="color: var(--text-muted);">ليس لديك أي غيابات مسجلة. استمر في التزامك الرائع.</p>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}البحث عن التلاميذ - ثانوية الإمام مالك الإعدادية{% endblock %}
+
+{% block content %}
+<section class="section animate-fade-in">
+    <div class="container">
+        <div class="card glass-panel" style="border-right: 5px solid var(--accent-color); margin-bottom: 40px;">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px;">
+                <div style="font-size: 2.5rem;">🔍</div>
+                <h1 style="font-weight: 700; color: var(--text-primary);">البحث عن التلاميذ</h1>
+            </div>
+
+            <form method="GET"
+                style="display: flex; gap: 15px; background: #f8fafc; padding: 15px; border-radius: var(--radius-md);">
+                <input type="text" name="q" placeholder="ابحث بالاسم أو رقم مسار..." value="{{ query }}"
+                    style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 1rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 30px;">بحث</button>
+            </form>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px;">
+            {% if results %}
+            {% for item in results %}
+            <div class="card glass-panel animate-scale-in"
+                style="display: flex; flex-direction: column; gap: 15px; border-right: 4px solid var(--primary-color);">
+
+                <!-- Student Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h3 style="font-weight: 700; color: var(--primary-color); margin-bottom: 5px;">
+                            {{ item.student.first_name }} {{ item.student.last_name }}
+                        </h3>
+                        <p
+                            style="color: var(--text-secondary); font-size: 0.9rem; font-family: 'Outfit'; margin-bottom: 3px;">
+                            مسار: {{ item.student.student_number }}
+                        </p>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; font-family: 'Outfit';">
+                            القسم: <span style="font-weight: 600; color: var(--primary-color);">{{ item.student.grade
+                                }}</span>
+                        </p>
+                    </div>
+                    <a href="{{ url_for('teacher.student_record', student_id=item.student.user_id) }}"
+                        style="background: #fee2e2; color: #ef4444; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 5px; text-decoration: none; transition: var(--transition);"
+                        onmouseover="this.style.background='#fecaca'; this.style.transform='scale(1.05)';"
+                        onmouseout="this.style.background='#fee2e2'; this.style.transform='scale(1)';">
+                        <span>⚠️</span> مجموع الغياب: {{ item.total_absences }} ساعة
+                    </a>
+                </div>
+
+                <!-- Recent Notes Section -->
+                <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: var(--transition);"
+                    onclick="window.location.href='{{ url_for('teacher.student_record', student_id=item.student.user_id) }}'"
+                    onmouseover="this.style.background='#f1f5f9';" onmouseout="this.style.background='#f8fafc';">
+                    <h4
+                        style="font-size: 0.9rem; color: #64748b; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+                        <span style="display: flex; align-items: center; gap: 5px;"><span>📋</span> أحدث
+                            الملاحظات</span>
+                        <span style="font-size: 0.75rem; color: var(--primary-color);">عرض السجل الكامل &rarr;</span>
+                    </h4>
+                    {% if item.recent_notes %}
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.9rem;">
+                        {% for note in item.recent_notes %}
+                        <li
+                            style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dotted #cbd5e1; color: var(--text-primary);">
+                            <span style="color: #94a3b8; font-size: 0.75rem; margin-left: 5px;">({{
+                                note.created_at.strftime('%Y-%m-%d') }})</span>
+                            {{ note.content }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p style="color: #94a3b8; font-size: 0.85rem; margin: 0;">لا توجد ملاحظات سابقة.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Actions -->
+                <div class="card-actions" style="margin-top: auto; display: flex; justify-content: flex-end;">
+                    <a href="{{ url_for('teacher.add_note', student_id=item.student.user_id) }}" class="btn btn-primary"
+                        style="font-size: 0.9rem; padding: 8px 15px; box-shadow: none;">
+                        ➕ إضافة ملاحظة جديدة
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% elif query %}
+            <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 50px; color: var(--text-muted);">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🏜️</div>
+                <p>عذراً، لم نجد أي تلميذ يطابق بحثك.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

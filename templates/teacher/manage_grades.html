@@ -1,0 +1,282 @@
+{% extends "teacher/layout.html" %}
+
+{% block title %}إدارة النقط - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1 style="font-size: 1.8rem; color: var(--primary-color); margin-bottom: 5px;">إدارة النقط</h1>
+            <p style="color: var(--text-secondary);">سجل النقط والغياب والملاحظات</p>
+        </div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <select name="class" onchange="window.location.href='?class='+this.value+'&semester='+document.getElementById('semester-select').value"
+                style="padding: 10px 15px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-weight: 600; color: var(--text-primary); cursor: pointer;">
+                {% for class in class_list %}
+                <option value="{{ class }}" {% if current_class==class %}selected{% endif %}>قسم: {{ class }}</option>
+                {% endfor %}
+            </select>
+            <select id="semester-select" onchange="window.location.href='?class={{ current_class }}&semester='+this.value"
+                style="padding: 10px 15px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; font-weight: 600; color: var(--text-primary); cursor: pointer;">
+                <option value="1" {% if selected_semester == 1 %}selected{% endif %}>الدورة الأولى</option>
+                <option value="2" {% if selected_semester == 2 %}selected{% endif %}>الدورة الثانية</option>
+            </select>
+            {% if teacher_subject %}
+            <span style="padding: 8px 15px; background: #dbeafe; color: #1e40af; border-radius: 8px; font-weight: 700; font-size: 0.85rem;">{{ teacher_subject.name }} (×{{ teacher_subject.coefficient }})</span>
+            {% endif %}
+            <div id="save-status"
+                style="padding: 8px 15px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.3s; opacity: 0;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Grades Grid -->
+    <div class="card" style="padding: 0; overflow: hidden; border: none; box-shadow: var(--shadow-md);">
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; min-width: 1000px;">
+                <thead>
+                    <tr style="background: var(--primary-color); color: white;">
+                        <th style="padding: 15px 20px; text-align: right; width: 220px;">اسم التلميذ</th>
+                        <th style="padding: 15px 10px; text-align: center; width: 100px;">الغياب</th>
+                        <th style="padding: 15px 10px; text-align: center;">الفرض 1</th>
+                        <th style="padding: 15px 10px; text-align: center;">الفرض 2</th>
+                        <th style="padding: 15px 10px; text-align: center;">الفرض 3</th>
+                        <th style="padding: 15px 10px; text-align: center;">الفرض 4</th>
+                        <th style="padding: 15px 10px; text-align: center;">الأنشطة المندمجة</th>
+                        <th style="padding: 15px 20px; text-align: right; min-width: 200px;">أحدث ملاحظة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in results %}
+                    <tr style="border-bottom: 1px solid #f1f5f9; transition: var(--transition);">
+                        <!-- Student Info -->
+                        <td style="padding: 12px 20px;">
+                            <div style="font-weight: 700; color: var(--text-primary);">{{ item.student.first_name }} {{
+                                item.student.last_name }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); font-family: 'Outfit';">مسار: {{
+                                item.student.student_number }}</div>
+                        </td>
+
+                        <!-- Absences -->
+                        <td style="padding: 12px 10px; text-align: center;">
+                            <a href="{{ url_for('teacher.student_record', student_id=item.student.user_id) }}"
+                                class="absence-badge {% if item.total_absences > 0 %}has-absences{% else %}no-absences{% endif %}">
+                                {{ item.total_absences }} ساعة
+                            </a>
+                        </td>
+
+                        <!-- Grade Inputs (Auto-save) -->
+                        <td style="padding: 12px 10px; text-align: center;">
+                            <input type="number" step="0.25" min="0" max="20" class="grade-input"
+                                data-student-id="{{ item.student.user_id }}" data-field="exam1"
+                                value="{{ item.grades.exam1 if item.grades.exam1 is not none else '' }}"
+                                placeholder="-">
+                        </td>
+                        <td style="padding: 12px 10px; text-align: center;">
+                            <input type="number" step="0.25" min="0" max="20" class="grade-input"
+                                data-student-id="{{ item.student.user_id }}" data-field="exam2"
+                                value="{{ item.grades.exam2 if item.grades.exam2 is not none else '' }}"
+                                placeholder="-">
+                        </td>
+                        <td style="padding: 12px 10px; text-align: center;">
+                            <input type="number" step="0.25" min="0" max="20" class="grade-input"
+                                data-student-id="{{ item.student.user_id }}" data-field="exam3"
+                                value="{{ item.grades.exam3 if item.grades.exam3 is not none else '' }}"
+                                placeholder="-">
+                        </td>
+                        <td style="padding: 12px 10px; text-align: center;">
+                            <input type="number" step="0.25" min="0" max="20" class="grade-input"
+                                data-student-id="{{ item.student.user_id }}" data-field="exam4"
+                                value="{{ item.grades.exam4 if item.grades.exam4 is not none else '' }}"
+                                placeholder="-">
+                        </td>
+                        <td style="padding: 12px 10px; text-align: center;">
+                            <input type="number" step="0.25" min="0" max="20" class="grade-input"
+                                data-student-id="{{ item.student.user_id }}" data-field="activities"
+                                value="{{ item.grades.activities if item.grades.activities is not none else '' }}"
+                                placeholder="-">
+                        </td>
+
+                        <!-- Notes -->
+                        <td style="padding: 12px 20px; font-size: 0.85rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px;"
+                            title="{{ item.latest_note }}">
+                            {{ item.latest_note }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">لا يوجد
+                            تلاميذ في هذا القسم حالياً.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .grade-input {
+        width: 60px;
+        text-align: center;
+        padding: 8px 4px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+    }
+
+    .grade-input:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+    .grade-input:focus {
+        outline: none;
+        background: #ffffff;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    /* Hide number arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type=number] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    .absence-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid transparent;
+    }
+
+    .has-absences {
+        background: #fee2e2;
+        color: #ef4444;
+        border-color: #fca5a5;
+    }
+
+    .no-absences {
+        background: #f8fafc;
+        color: #64748b;
+        border-color: #e2e8f0;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const inputs = document.querySelectorAll('.grade-input');
+        const statusDiv = document.getElementById('save-status');
+        let saveTimeout;
+
+        function showStatus(message, isError = false) {
+            statusDiv.textContent = message;
+            statusDiv.style.background = isError ? '#fee2e2' : '#dcfce7';
+            statusDiv.style.color = isError ? '#dc2626' : '#16a34a';
+            statusDiv.style.opacity = '1';
+
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                statusDiv.style.opacity = '0';
+            }, 3000);
+        }
+
+        function saveGrade(input) {
+            const studentId = input.dataset.studentId;
+            const field = input.dataset.field;
+            let value = input.value;
+
+            // Basic validation
+            if (value !== '') {
+                value = parseFloat(value);
+                if (value < 0 || value > 20) {
+                    showStatus('يجب أن تكون النقطة بين 0 و 20', true);
+                    input.value = '';
+                    input.focus();
+                    return;
+                }
+            }
+
+            // Show loading state gracefully on the input
+            input.style.backgroundColor = '#f1f5f9';
+
+            fetch("{{ url_for('teacher.save_grades') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    student_id: studentId,
+                    semester: parseInt(document.getElementById('semester-select').value),
+                    [field]: value
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    input.style.backgroundColor = ''; // Reset background
+                    if (data.success) {
+                        showStatus('✅ تم الحفظ التلقائي');
+                        // Optional: Flash input green briefly
+                        input.style.borderColor = '#22c55e';
+                        setTimeout(() => input.style.borderColor = '', 1000);
+                    } else {
+                        showStatus(data.error || '❌ حدث خطأ أثناء الحفظ', true);
+                        input.style.borderColor = '#ef4444';
+                    }
+                })
+                .catch(error => {
+                    input.style.backgroundColor = '';
+                    showStatus('❌ حدث خطأ في الاتصال', true);
+                    input.style.borderColor = '#ef4444';
+                });
+        }
+
+        // Add event listeners for auto-save
+        inputs.forEach(input => {
+            // Save on blur (when clicking outside)
+            input.addEventListener('blur', function () {
+                saveGrade(this);
+            });
+
+            // Save and move to next on Enter
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveGrade(this);
+
+                    // Move focus to next input in the row, or next row
+                    const rowInputs = Array.from(this.closest('tr').querySelectorAll('.grade-input'));
+                    const currentIndex = rowInputs.indexOf(this);
+
+                    if (currentIndex < rowInputs.length - 1) {
+                        rowInputs[currentIndex + 1].focus();
+                    } else {
+                        // Try to go to first input of next row
+                        const nextRow = this.closest('tr').nextElementSibling;
+                        if (nextRow) {
+                            const nextInput = nextRow.querySelector('.grade-input');
+                            if (nextInput) nextInput.focus();
+                        } else {
+                            this.blur(); // Remove focus if end of table
+                        }
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

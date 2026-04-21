@@ -1,0 +1,122 @@
+{% extends "student/layout.html" %}
+
+{% block title %}الخدمات وطلب الوثائق - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in" style="max-width: 1000px; margin: 0 auto;">
+
+    <!-- Header Section -->
+    <div
+        style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px;">
+        <div>
+            <h1
+                style="font-size: 2.2rem; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 15px;">
+                <span>📄</span> الخدمات الإدارية
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem; margin: 0;">طلب واستخراج الوثائق المدرسية عن بعد
+                بسهولة.</p>
+        </div>
+    </div>
+
+    <!-- Request Form -->
+    <div class="card" style="padding: 30px; margin-bottom: 40px; border-top: 5px solid var(--primary-color);">
+        <h3 style="color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <span>➕</span> طلب وثيقة جديدة
+        </h3>
+
+        <form method="POST" action="{{ url_for('student.request_document') }}"
+            style="display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #334155;">نوع
+                    الوثيقة</label>
+                <select name="document_type" required
+                    style="width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 1rem; background: #fff;">
+                    <option value="" disabled selected>-- اختر الوثيقة المطلوبة --</option>
+                    <option value="attestation">شهادة مدرسية (Attestation de scolarité)</option>
+                    <option value="notes">بيان النقط (Relevé de notes)</option>
+                    <option value="departure">شهادة المغادرة (Certificat de départ)</option>
+                    <option value="results">نسخة من النتائج الدراسية</option>
+                    <option value="non_interruption">شهادة عدم الانقطاع عن الدراسة</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="padding: 14px 30px; border-radius: 10px; font-weight: 700; font-size: 1rem; white-space: nowrap;">
+                إرسال الطلب
+            </button>
+        </form>
+    </div>
+
+    <!-- Requests History -->
+    <div class="card" style="padding: 30px;">
+        <h3 style="color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <span>📋</span> سجل الطلبات السابقة
+        </h3>
+
+        {% if requests %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: separate; border-spacing: 0;">
+                <thead>
+                    <tr style="background: #f8fafc;">
+                        <th
+                            style="padding: 15px; text-align: right; color: #64748b; font-weight: 600; border-radius: 0 10px 10px 0;">
+                            نوع الوثيقة</th>
+                        <th style="padding: 15px; text-align: right; color: #64748b; font-weight: 600;">تاريخ الطلب</th>
+                        <th style="padding: 15px; text-align: center; color: #64748b; font-weight: 600;">الحالة</th>
+                        <th
+                            style="padding: 15px; text-align: center; color: #64748b; font-weight: 600; border-radius: 10px 0 0 10px;">
+                            الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr style="border-bottom: 1px solid #f1f5f9; transition: all 0.2s ease;">
+                        <td
+                            style="padding: 20px 15px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #f1f5f9;">
+                            {{ req.display_type }}
+                        </td>
+                        <td style="padding: 20px 15px; color: #64748b; border-bottom: 1px solid #f1f5f9;">
+                            {{ req.created_at.strftime('%Y-%m-%d') }}
+                        </td>
+                        <td style="padding: 20px 15px; text-align: center; border-bottom: 1px solid #f1f5f9;">
+                            {% if req.status == 'pending' %}
+                            <span
+                                style="background: #fef3c7; color: #d97706; padding: 6px 15px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">قيد
+                                المعالجة ⏳</span>
+                            {% elif req.status == 'completed' %}
+                            <span
+                                style="background: #dcfce7; color: #16a34a; padding: 6px 15px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">مكتمل
+                                ✅</span>
+                            {% elif req.status == 'rejected' %}
+                            <span
+                                style="background: #fee2e2; color: #ef4444; padding: 6px 15px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">مرفوض
+                                ❌</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 20px 15px; text-align: center; border-bottom: 1px solid #f1f5f9;">
+                            {% if req.status == 'completed' %}
+                            <a href="{{ url_for('student.view_document', req_id=req.id) }}" target="_blank"
+                                class="btn btn-outline"
+                                style="padding: 8px 20px; font-size: 0.9rem; border-radius: 8px;">
+                                👁️ معاينة وتحميل
+                            </a>
+                            {% else %}
+                            <span style="color: #cbd5e1; font-size: 0.9rem;">غير متاح</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 50px 20px; color: #94a3b8;">
+            <div style="font-size: 4rem; margin-bottom: 15px; opacity: 0.5;">📭</div>
+            <h3 style="color: #475569; margin-bottom: 10px;">لا توجد طلبات سابقة</h3>
+            <p>يمكنك تقديم طلب جديد للحصول على الوثائق المدرسية من الإدارة.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

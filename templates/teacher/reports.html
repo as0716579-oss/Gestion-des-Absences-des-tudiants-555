@@ -1,0 +1,233 @@
+{% extends "teacher/layout.html" %}
+
+{% block title %}التقارير التأديبية - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="font-size: 1.8rem; color: var(--primary-color); margin-bottom: 5px;">التقارير التأديبية</h1>
+            <p style="color: var(--text-secondary);">إنشاء وإدارة التقارير السلوكية والدراسية للتلاميذ</p>
+        </div>
+        <button onclick="document.getElementById('addReportForm').style.display='block'" class="btn btn-primary"
+            style="padding: 10px 20px;">
+            <span style="margin-left: 8px;">➕</span> إضافة تقرير جديد
+        </button>
+    </div>
+
+    <!-- Add Report Form (Collapsible) -->
+    <div id="addReportForm" class="card"
+        style="display: none; margin-bottom: 30px; border-top: 4px solid var(--accent-color);">
+        <h3 style="margin-bottom: 20px; color: var(--text-primary);">تقرير تأديبي جديد</h3>
+        <form method="POST" action="{{ url_for('teacher.reports') }}">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <!-- Select Section and Student -->
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">القسم *</label>
+                    <select id="sectionSelect" onchange="filterStudents()" required
+                        style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; background: white;">
+                        <option value="">-- اختر القسم --</option>
+                        {% set sections = [] %}
+                        {% for student in students %}
+                        {% if student.grade and student.grade not in sections %}
+                        {% set _ = sections.append(student.grade) %}
+                        <option value="{{ student.grade }}">{{ student.grade }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">التلميذ المعني *</label>
+                    <select name="student_id" id="studentSelect" required disabled
+                        style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; background: white;">
+                        <option value="">-- اختر التلميذ --</option>
+                    </select>
+                </div>
+
+                <!-- Select Category & Reason -->
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">نوع التقرير والسبب *</label>
+                    <select name="reason" id="reasonSelect" onchange="updateCategory()" required
+                        style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; background: white;">
+                        <option value="">-- اختر السبب --</option>
+                        <optgroup label="1. أسباب سلوكية">
+                            <option value="الشجار مع التلاميذ." data-cat="أسباب سلوكية">الشجار مع التلاميذ.</option>
+                            <option value="التلفظ بكلام غير محترم مع المعلم أو التلاميذ." data-cat="أسباب سلوكية">التلفظ
+                                بكلام غير محترم مع المعلم أو التلاميذ.</option>
+                            <option value="إزعاج القسم أو التشويش أثناء الدرس." data-cat="أسباب سلوكية">إزعاج القسم أو
+                                التشويش أثناء الدرس.</option>
+                            <option value="عدم احترام قوانين المدرسة." data-cat="أسباب سلوكية">عدم احترام قوانين
+                                المدرسة.</option>
+                            <option value="التنمر على الآخرين." data-cat="أسباب سلوكية">التنمر على الآخرين.</option>
+                            <option value="تخريب ممتلكات المدرسة أو ممتلكات التلاميذ." data-cat="أسباب سلوكية">تخريب
+                                ممتلكات المدرسة أو ممتلكات التلاميذ.</option>
+                        </optgroup>
+                        <optgroup label="2. أسباب دراسية">
+                            <option value="عدم إنجاز الواجبات المنزلية." data-cat="أسباب دراسية">عدم إنجاز الواجبات
+                                المنزلية.</option>
+                            <option value="ضعف المشاركة في القسم." data-cat="أسباب دراسية">ضعف المشاركة في القسم.
+                            </option>
+                            <option value="إهمال الدراسة." data-cat="أسباب دراسية">إهمال الدراسة.</option>
+                            <option value="الرسوب المتكرر في الاختبارات." data-cat="أسباب دراسية">الرسوب المتكرر في
+                                الاختبارات.</option>
+                            <option value="عدم إحضار الكتب أو الأدوات المدرسية." data-cat="أسباب دراسية">عدم إحضار الكتب
+                                أو الأدوات المدرسية.</option>
+                        </optgroup>
+                        <optgroup label="3. أسباب تنظيمية">
+                            <option value="التأخر المتكرر عن الحصص." data-cat="أسباب تنظيمية">التأخر المتكرر عن الحصص.
+                            </option>
+                            <option value="الغياب بدون عذر." data-cat="أسباب تنظيمية">الغياب بدون عذر.</option>
+                            <option value="مغادرة القسم بدون إذن." data-cat="أسباب تنظيمية">مغادرة القسم بدون إذن.
+                            </option>
+                            <option value="عدم ارتداء الزي المدرسي (إن كان مفروضًا)." data-cat="أسباب تنظيمية">عدم
+                                ارتداء الزي المدرسي (إن كان مفروضًا).</option>
+                        </optgroup>
+                        <optgroup label="4. أسباب أخلاقية">
+                            <option value="الغش في الامتحانات." data-cat="أسباب أخلاقية">الغش في الامتحانات.</option>
+                            <option value="الكذب على المعلم أو الإدارة." data-cat="أسباب أخلاقية">الكذب على المعلم أو
+                                الإدارة.</option>
+                            <option value="استخدام الهاتف أثناء الدرس بدون إذن." data-cat="أسباب أخلاقية">استخدام الهاتف
+                                أثناء الدرس بدون إذن.</option>
+                        </optgroup>
+                        <optgroup label="5. أسباب خطيرة (قد تؤدي لعقوبات أكبر)">
+                            <option value="إدخال أشياء ممنوعة للمدرسة." data-cat="أسباب خطيرة">إدخال أشياء ممنوعة
+                                للمدرسة.</option>
+                            <option value="الاعتداء الجسدي." data-cat="أسباب خطيرة">الاعتداء الجسدي.</option>
+                            <option value="السرقة." data-cat="أسباب خطيرة">الالسرقة.</option>
+                            <option value="تهديد الآخرين." data-cat="أسباب خطيرة">تهديد الآخرين.</option>
+                        </optgroup>
+                    </select>
+                    <!-- Hidden field to pass exactly the category Name -->
+                    <input type="hidden" name="category" id="categoryInput">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" onclick="document.getElementById('addReportForm').style.display='none'"
+                    class="btn" style="background: #e2e8f0; color: #475569;">إلغاء</button>
+                <button type="submit" class="btn btn-primary" style="background: var(--accent-color);">حفظ وإرسال
+                    التقرير</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Reports History -->
+    <div class="card" style="padding: 0; overflow: hidden; border: none; box-shadow: var(--shadow-md);">
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; min-width: 900px;">
+                <thead>
+                    <tr style="background: var(--primary-color); color: white;">
+                        <th style="padding: 15px 20px; text-align: right; width: 250px;">التلميذ</th>
+                        <th style="padding: 15px 15px; text-align: right; width: 150px;">التصنيف</th>
+                        <th style="padding: 15px 20px; text-align: right;">سبب التقرير المفصل</th>
+                        <th style="padding: 15px 20px; text-align: left; width: 150px;">التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rep in reports %}
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <!-- Student Info -->
+                        <td style="padding: 15px 20px;">
+                            <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">{{
+                                rep.student_name }}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); font-family: 'Outfit';">مسار: {{
+                                rep.student_number }}</div>
+                        </td>
+
+                        <!-- Category Badge -->
+                        <td style="padding: 15px 15px;">
+                            {% set bg_color = '#e2e8f0' %}
+                            {% set text_color = '#475569' %}
+
+                            {% if 'سلوكية' in rep.category %}
+                            {% set bg_color = '#fef3c7' %}
+                            {% set text_color = '#b45309' %}
+                            {% elif 'دراسية' in rep.category %}
+                            {% set bg_color = '#dbeafe' %}
+                            {% set text_color = '#1d4ed8' %}
+                            {% elif 'تنظيمية' in rep.category %}
+                            {% set bg_color = '#f3e8ff' %}
+                            {% set text_color = '#7e22ce' %}
+                            {% elif 'أخلاقية' in rep.category %}
+                            {% set bg_color = '#ffedd5' %}
+                            {% set text_color = '#c2410c' %}
+                            {% elif 'خطيرة' in rep.category %}
+                            {% set bg_color = '#fee2e2' %}
+                            {% set text_color = '#b91c1c' %}
+                            {% endif %}
+
+                            <span
+                                style="background: {{ bg_color }}; color: {{ text_color }}; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
+                                {{ rep.category }}
+                            </span>
+                        </td>
+
+                        <!-- Reason -->
+                        <td
+                            style="padding: 15px 20px; font-size: 0.95rem; color: #334155; line-height: 1.5; font-weight: 500;">
+                            {{ rep.reason }}
+                        </td>
+
+                        <!-- Date -->
+                        <td
+                            style="padding: 15px 20px; text-align: left; font-size: 0.85rem; color: #64748b; font-family: 'Outfit';">
+                            {{ rep.created_at.strftime('%Y-%m-%d') if rep.created_at else '' }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4"
+                            style="text-align: center; padding: 40px; color: var(--text-muted); font-size: 1.1rem;">
+                            لم تقم برفع أي تقارير تأديبية حتى الآن.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Store all students for filtering
+    const allStudents = [
+        {% for student in students %}
+    {
+        id: "{{ student.user_id }}",
+            name: "{{ student.first_name }} {{ student.last_name }} ({{ student.student_number }})",
+                section: "{{ student.grade }}"
+    },
+    {% endfor %}
+    ];
+
+    function filterStudents() {
+        const selectedSection = document.getElementById('sectionSelect').value;
+        const studentSelect = document.getElementById('studentSelect');
+
+        // Clear current options
+        studentSelect.innerHTML = '<option value="">-- اختر التلميذ --</option>';
+
+        if (selectedSection) {
+            studentSelect.disabled = false;
+            const filtered = allStudents.filter(s => s.section === selectedSection);
+            filtered.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                studentSelect.appendChild(opt);
+            });
+        } else {
+            studentSelect.disabled = true;
+        }
+    }
+
+    function updateCategory() {
+        const select = document.getElementById('reasonSelect');
+        const hiddenCat = document.getElementById('categoryInput');
+        if (select.selectedIndex > 0) {
+            hiddenCat.value = select.options[select.selectedIndex].getAttribute('data-cat');
+        } else {
+            hiddenCat.value = '';
+        }
+    }
+</script>
+{% endblock %}

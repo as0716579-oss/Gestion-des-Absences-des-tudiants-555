@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}اتصل بنا - ثانوية الإمام مالك الإعدادية{% endblock %}
+
+{% block content %}
+<section class="section animate-fade-in">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h1 style="font-weight: 800; color: var(--primary-color); margin-bottom: 15px;">تواصل معنا 📞</h1>
+            <p style="color: var(--text-secondary);">نحن هنا للإجابة على تساؤلاتكم واستفساراتكم.</p>
+        </div>
+
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: start;">
+            <!-- Contact Info -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="card glass-panel" style="display: flex; align-items: center; gap: 20px;">
+                    <div style="font-size: 2rem;">📍</div>
+                    <div>
+                        <h4 style="margin-bottom: 5px;">العنوان</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">حي سيدي بابا، مكناس، المغرب</p>
+                    </div>
+                </div>
+                <div class="card glass-panel" style="display: flex; align-items: center; gap: 20px;">
+                    <div style="font-size: 2rem;">📱</div>
+                    <div>
+                        <h4 style="margin-bottom: 5px;">الهاتف</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">0625622387</p>
+                    </div>
+                </div>
+                <div class="card glass-panel" style="display: flex; align-items: center; gap: 20px;">
+                    <div style="font-size: 2rem;">✉️</div>
+                    <div>
+                        <h4 style="margin-bottom: 5px;">البريد الإلكتروني</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">as0716579@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="card glass-panel" style="padding: 40px;">
+                <h3 style="margin-bottom: 25px;">أرسل لنا رسالة</h3>
+                <form action="#" method="POST">
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">الاسم الكامل</label>
+                        <input type="text"
+                            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;" required>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">البريد الإلكتروني</label>
+                        <input type="email"
+                            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;" required>
+                    </div>
+                    <div style="margin-bottom: 25px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">الرسالة</label>
+                        <textarea
+                            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; min-height: 120px;"
+                            required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">إرسال
+                        الرسالة</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

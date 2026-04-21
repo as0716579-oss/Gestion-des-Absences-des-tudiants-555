@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - ثانوية الإمام مالك{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Cairo', sans-serif;
+    }
+    .auth-section {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+    }
+    
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .auth-bg-shapes {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    .shape-1 {
+        position: absolute;
+        width: 600px; height: 600px;
+        background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, rgba(0,0,0,0) 70%);
+        top: -200px; right: -200px;
+        border-radius: 50%;
+        animation: float 10s ease-in-out infinite alternate;
+    }
+    
+    .shape-2 {
+        position: absolute;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(236,72,153,0.1) 0%, rgba(0,0,0,0) 70%);
+        bottom: -150px; left: -150px;
+        border-radius: 50%;
+        animation: float 12s ease-in-out infinite alternate-reverse;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0) scale(1); }
+        100% { transform: translateY(30px) scale(1.05); }
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        border-radius: 24px;
+        padding: 50px;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 480px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .auth-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        background: linear-gradient(to right, #ffffff, #94a3b8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-align: center;
+    }
+
+    .auth-subtitle {
+        color: #94a3b8;
+        text-align: center;
+        margin-bottom: 40px;
+        font-size: 1.05rem;
+    }
+
+    .role-selector {
+        display: flex;
+        background: rgba(0, 0, 0, 0.2);
+        padding: 6px;
+        border-radius: 16px;
+        margin-bottom: 35px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        position: relative;
+    }
+
+    .role-btn {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-family: 'Cairo', sans-serif;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: transparent;
+        color: #94a3b8;
+        position: relative;
+        z-index: 2;
+        font-size: 1rem;
+    }
+
+    .role-btn.active {
+        color: #ffffff;
+        text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+    
+    .role-backdrop {
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        width: calc(33.333% - 4px);
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        z-index: 1;
+    }
+
+    .input-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .input-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #e2e8f0;
+        font-size: 0.95rem;
+        transition: color 0.3s ease;
+    }
+
+    .auth-input {
+        width: 100%;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(0, 0, 0, 0.2);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .auth-input:focus {
+        outline: none;
+        border-color: #6366f1;
+        background: rgba(0, 0, 0, 0.3);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+    
+    .auth-input::placeholder {
+        color: #64748b;
+    }
+
+    .forgot-link {
+        font-size: 0.9rem;
+        color: #818cf8;
+        font-weight: 600;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+    
+    .forgot-link:hover {
+        color: #c7d2fe;
+    }
+
+    .auth-btn {
+        width: 100%;
+        padding: 16px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        font-family: 'Cairo', sans-serif;
+        color: white;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .auth-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 50%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transform: skewX(-20deg);
+        transition: 0.5s;
+    }
+    
+    .auth-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -5px rgba(79, 70, 229, 0.5);
+    }
+    
+    .auth-btn:hover::after {
+        left: 150%;
+    }
+
+    .register-link-container {
+        text-align: center;
+        padding-top: 30px;
+        margin-top: 25px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .register-text {
+        color: #94a3b8;
+        font-size: 1rem;
+    }
+
+    .register-link {
+        color: #818cf8;
+        font-weight: 700;
+        margin-right: 5px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .register-link:hover {
+        color: #c7d2fe;
+        text-shadow: 0 0 10px rgba(129, 140, 248, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-section animate-fade-in">
+    <div class="auth-bg-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+
+    <div class="glass-card">
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div style="font-size: 3.5rem; margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));">🎓</div>
+            <h2 class="auth-title">تسجيل الدخول</h2>
+            <p class="auth-subtitle">مرحباً بكم في الفضاء الرقمي للمؤسسة</p>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="role-selector" dir="rtl">
+            <div class="role-backdrop" id="role-backdrop"></div>
+            <button type="button" onclick="setRole('student', 0)" id="btn-student" class="role-btn active">تلميذ</button>
+            <button type="button" onclick="setRole('teacher', 1)" id="btn-teacher" class="role-btn">أستاذ</button>
+            <button type="button" onclick="setRole('admin', 2)" id="btn-admin" class="role-btn">إدارة</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.unified_login') }}">
+            <input type="hidden" name="role" id="role-input" value="student">
+
+            <div class="input-group">
+                <label id="username-label" class="input-label">رقم مسار (اسم المستخدم)</label>
+                <input type="text" name="email" id="email-input" class="auth-input" required placeholder="Massar number">
+            </div>
+
+            <div class="input-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <label id="password-label" class="input-label" style="margin-bottom: 0;">رقم البطاقة الوطنية (كلمة المرور)</label>
+                    <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">نسيت السر؟</a>
+                </div>
+                <input type="password" name="password" id="password-input" class="auth-input" required placeholder="CIN number">
+            </div>
+
+            <button type="submit" class="auth-btn">دخول آمن</button>
+        </form>
+
+        <div id="register-link" class="register-link-container">
+            <p class="register-text">ليس لديك حساب؟
+                <a id="reg-url" href="{{ url_for('auth.student_register') }}" class="register-link">إنشاء حساب</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+<script>
+    function setRole(role, index) {
+        document.getElementById('role-input').value = role;
+        
+        document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('btn-' + role).classList.add('active');
+        
+        // In RTL, translating to the left (next elements) requires a negative X value
+        const backdrop = document.getElementById('role-backdrop');
+        backdrop.style.transform = `translateX(${-index * 100}%)`;
+
+        const regLink = document.getElementById('register-link');
+        const regUrl = document.getElementById('reg-url');
+        const usernameLabel = document.getElementById('username-label');
+        const emailInput = document.getElementById('email-input');
+        const passwordLabel = document.getElementById('password-label');
+        const passwordInput = document.getElementById('password-input');
+
+        emailInput.style.opacity = '0';
+        passwordInput.style.opacity = '0';
+        
+        setTimeout(() => {
+            if (role === 'student' || role === 'teacher') {
+                usernameLabel.innerText = "رقم مسار (اسم المستخدم)";
+                emailInput.placeholder = "Massar number";
+                emailInput.type = "text";
+
+                passwordLabel.innerText = "رقم البطاقة الوطنية (كلمة المرور)";
+                passwordInput.placeholder = "CIN number";
+
+                regLink.style.display = 'block';
+                regUrl.href = role === 'student' ? "{{ url_for('auth.student_register') }}" : "{{ url_for('auth.teacher_register') }}";
+            } else if (role === 'admin') {
+                usernameLabel.innerText = "البريد الإلكتروني للإدارة";
+                emailInput.placeholder = "admin@example.com";
+                emailInput.type = "email";
+
+                passwordLabel.innerText = "كلمة المرور السرية";
+                passwordInput.placeholder = "••••••••";
+
+                regLink.style.display = 'none';
+            }
+            emailInput.style.opacity = '1';
+            passwordInput.style.opacity = '1';
+        }, 150);
+    }
+</script>
+{% endblock %}

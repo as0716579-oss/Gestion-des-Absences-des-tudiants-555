@@ -1,0 +1,140 @@
+{% extends "student/layout.html" %}
+
+{% block title %}النقط والنتائج - ثانوية الإمام مالك{% endblock %}
+
+{% block dashboard_content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 30px;">
+        <h1 style="font-size: 1.8rem; color: var(--primary-color); margin-bottom: 5px;">📊 النقط والنتائج</h1>
+        <p style="color: var(--text-secondary);">سجل النقط والمعدلات الخاصة بك — {{ student_level }}</p>
+    </div>
+
+    <!-- Averages Summary Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 35px;">
+        <div class="card" style="text-align: center; border-top: 4px solid #3b82f6;">
+            <p style="color: var(--text-muted); font-weight: 600; margin-bottom: 5px;">معدل الدورة الأولى</p>
+            <h2 style="font-size: 2.2rem; color: {% if semester_avg and semester_avg >= 10 %}#16a34a{% elif semester_avg %}#ef4444{% else %}#94a3b8{% endif %}; font-family: 'Outfit'; margin: 0;">
+                {% if semester_avg %}{{ "%.2f"|format(semester_avg) }}{% else %}—{% endif %}
+            </h2>
+        </div>
+        <div class="card" style="text-align: center; border-top: 4px solid #8b5cf6;">
+            <p style="color: var(--text-muted); font-weight: 600; margin-bottom: 5px;">معدل الدورة الثانية</p>
+            <h2 style="font-size: 2.2rem; color: {% if semester_avg2 and semester_avg2 >= 10 %}#16a34a{% elif semester_avg2 %}#ef4444{% else %}#94a3b8{% endif %}; font-family: 'Outfit'; margin: 0;">
+                {% if semester_avg2 %}{{ "%.2f"|format(semester_avg2) }}{% else %}—{% endif %}
+            </h2>
+        </div>
+        <div class="card" style="text-align: center; border-top: 4px solid #f59e0b;">
+            <p style="color: var(--text-muted); font-weight: 600; margin-bottom: 5px;">المعدل السنوي</p>
+            <h2 style="font-size: 2.2rem; color: {% if annual_avg and annual_avg >= 10 %}#16a34a{% elif annual_avg %}#ef4444{% else %}#94a3b8{% endif %}; font-family: 'Outfit'; margin: 0;">
+                {% if annual_avg %}{{ "%.2f"|format(annual_avg) }}{% else %}—{% endif %}
+            </h2>
+        </div>
+    </div>
+
+    <!-- Grades Table -->
+    <div class="card" style="padding: 0; overflow: hidden; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; min-width: 1100px;">
+                <thead>
+                    <tr style="background: var(--primary-color); color: white;">
+                        <th style="padding: 15px 20px; text-align: right; width: 200px;">المادة</th>
+                        <th style="padding: 15px 10px; text-align: center; width: 60px;">المعامل</th>
+                        <th style="padding: 15px 10px; text-align: center;">الأستاذ</th>
+                        <th style="padding: 15px 10px; text-align: center;" colspan="5">الدورة الأولى</th>
+                        <th style="padding: 15px 10px; text-align: center; background: rgba(255,255,255,0.15);">معدل د1</th>
+                        <th style="padding: 15px 10px; text-align: center;" colspan="5">الدورة الثانية</th>
+                        <th style="padding: 15px 10px; text-align: center; background: rgba(255,255,255,0.15);">معدل د2</th>
+                    </tr>
+                    <tr style="background: #f1f5f9; font-size: 0.8rem; color: #64748b;">
+                        <th style="padding: 8px;"></th>
+                        <th style="padding: 8px;"></th>
+                        <th style="padding: 8px;"></th>
+                        <th style="padding: 8px; text-align: center;">ف1</th>
+                        <th style="padding: 8px; text-align: center;">ف2</th>
+                        <th style="padding: 8px; text-align: center;">ف3</th>
+                        <th style="padding: 8px; text-align: center;">ف4</th>
+                        <th style="padding: 8px; text-align: center;">أنشطة</th>
+                        <th style="padding: 8px; background: #e0f2fe;"></th>
+                        <th style="padding: 8px; text-align: center;">ف1</th>
+                        <th style="padding: 8px; text-align: center;">ف2</th>
+                        <th style="padding: 8px; text-align: center;">ف3</th>
+                        <th style="padding: 8px; text-align: center;">ف4</th>
+                        <th style="padding: 8px; text-align: center;">أنشطة</th>
+                        <th style="padding: 8px; background: #f5f3ff;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in grade_data %}
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <!-- Subject Name -->
+                        <td style="padding: 14px 20px; font-weight: 700; color: #1e293b;">{{ item.subject_name }}</td>
+                        <!-- Coefficient -->
+                        <td style="padding: 14px 10px; text-align: center;">
+                            <span style="background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.85rem;">{{ item.coefficient }}</span>
+                        </td>
+                        <!-- Teacher -->
+                        <td style="padding: 14px 10px; text-align: center; font-size: 0.85rem; color: {% if item.teacher_name == 'غير محدد' %}#94a3b8{% else %}#475569{% endif %};">
+                            {{ item.teacher_name }}
+                        </td>
+
+                        <!-- Semester 1 Grades -->
+                        {% for field in ['exam1', 'exam2', 'exam3', 'exam4', 'activities'] %}
+                        <td style="padding: 10px 6px; text-align: center; vertical-align: middle;">
+                            {% if item.grade_s1 %}
+                                {% set val = item.grade_s1[field] if item.grade_s1[field] is defined else none %}
+                                {% if val is not none %}
+                                <span style="font-weight: 700; font-family: 'Outfit'; color: {% if val >= 10 %}#16a34a{% else %}#ef4444{% endif %};">{{ "%.1f"|format(val) }}</span>
+                                {% else %}<span style="color: #cbd5e1;">—</span>{% endif %}
+                            {% else %}<span style="color: #cbd5e1;">—</span>{% endif %}
+                        </td>
+                        {% endfor %}
+                        
+                        <!-- Semester 1 Average -->
+                        <td style="padding: 10px; text-align: center; background: #f0f9ff; font-weight: 800; font-family: 'Outfit'; font-size: 1.05rem; color: {% if item.avg_s1 and item.avg_s1 >= 10 %}#16a34a{% elif item.avg_s1 %}#ef4444{% else %}#94a3b8{% endif %};">
+                            {% if item.avg_s1 %}{{ "%.2f"|format(item.avg_s1) }}{% else %}—{% endif %}
+                        </td>
+
+                        <!-- Semester 2 Grades -->
+                        {% for field in ['exam1', 'exam2', 'exam3', 'exam4', 'activities'] %}
+                        <td style="padding: 10px 6px; text-align: center; vertical-align: middle;">
+                            {% if item.grade_s2 %}
+                                {% set val = item.grade_s2[field] if item.grade_s2[field] is defined else none %}
+                                {% if val is not none %}
+                                <span style="font-weight: 700; font-family: 'Outfit'; color: {% if val >= 10 %}#16a34a{% else %}#ef4444{% endif %};">{{ "%.1f"|format(val) }}</span>
+                                {% else %}<span style="color: #cbd5e1;">—</span>{% endif %}
+                            {% else %}<span style="color: #cbd5e1;">—</span>{% endif %}
+                        </td>
+                        {% endfor %}
+                        
+                        <!-- Semester 2 Average -->
+                        <td style="padding: 10px; text-align: center; background: #faf5ff; font-weight: 800; font-family: 'Outfit'; font-size: 1.05rem; color: {% if item.avg_s2 and item.avg_s2 >= 10 %}#16a34a{% elif item.avg_s2 %}#ef4444{% else %}#94a3b8{% endif %};">
+                            {% if item.avg_s2 %}{{ "%.2f"|format(item.avg_s2) }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="15" style="text-align: center; padding: 50px; color: var(--text-muted);">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">📭</div>
+                            <p>لا توجد مواد مسجلة لمستواك بعد. يرجى مراجعة الإدارة.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Calculation Formula Info -->
+    <div class="card" style="margin-top: 25px; background: #fffbeb; border: 1px solid #fde68a;">
+        <h4 style="color: #b45309; margin-bottom: 10px;">📐 طريقة حساب المعدل</h4>
+        <div style="color: #92400e; font-size: 0.9rem; line-height: 1.8;">
+            <p><strong>معدل المادة</strong> = مجموع نقط الفروض ÷ عدد الفروض</p>
+            <p><strong>معدل الدورة</strong> = Σ(معدل المادة × المعامل) ÷ مجموع المعاملات</p>
+            <p><strong>المعدل السنوي</strong> = (معدل الدورة 1 + معدل الدورة 2) ÷ 2</p>
+            {% if student_level == 'الثالثة إعدادي' %}
+            <p style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #fde68a;"><strong>المعدل النهائي (الثالثة إعدادي)</strong> = (المراقبة × 0.3) + (المحلي × 0.3) + (الجهوي × 0.4)</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
